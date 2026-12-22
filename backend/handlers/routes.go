@@ -1,0 +1,39 @@
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+// Router construiește serverul Gin și înregistrează toate rutele API-ului.
+func (app *App) Router() *gin.Engine {
+	router := gin.New()
+	router.Use(gin.Logger())
+	router.Use(jsonRecovery())
+	router.HandleMethodNotAllowed = true
+
+	// Rutele sau metodele inexistente răspund tot în format JSON {"error": "..."}.
+	router.NoRoute(func(c *gin.Context) {
+		writeError(c, http.StatusNotFound, "rută inexistentă")
+	})
+	router.NoMethod(func(c *gin.Context) {
+		writeError(c, http.StatusMethodNotAllowed, "metodă HTTP nepermisă")
+	})
+
+	api := router.Group("/api")
+	api.GET("/health", app.handleHealth)
+
+	return router
+}
+
+func (app *App) handleHealth(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"status": "ok"})
+}
+
+// jsonRecovery prinde eventualele panic-uri și răspunde cu JSON 500, nu text gol.
+func jsonRecovery() gin.HandlerFunc {
+	return gin.CustomRecovery(func(c *gin.Context, _ any) {
+		writeError(c, http.StatusInternalServerError, "eroare internă")
+	})
+}
