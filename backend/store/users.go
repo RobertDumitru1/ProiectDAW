@@ -144,3 +144,80 @@ func (s *Store) BuildMe(u *models.User) (models.Me, error) {
 		PendingRequests: pending,
 	}, nil
 }
+
+// UpdateProfile salvează datele profilului într-o tranzacție.
+// Dacă profilul trece de la privat la public, cererile de urmărire în așteptare devin acceptate.
+func (s *Store) UpdateProfile(userID int64, input models.ProfileInput, nameSearch string) (*models.User, error) {
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+
+	var oldVisibility string
+	var avatarURL string
+	err = tx.QueryRow(
+		`SELECT visibility, avatar_url FROM users WHERE id = ?`,
+		userID,
+	).Scan(&oldVisibility, &avatarURL)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, models.ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	complete := 0
+	if input.FullName != "" && input.Bio != "" && avatarURL != "" && input.Faculty != "" && input.StudyYear >= 1 && input.StudyYear <= 6 {
+		complete = 1
+	}
+
+	_, err = tx.Exec(
+		`UPDATE users
+		 SET full_name = ?, name_search = ?, bio = ?, faculty = ?, study_year = ?, visibility = ?, profile_complete = ?
+		 WHERE id = ?`,
+		input.FullName, nameSearch, input.Bio, input.Faculty, input.StudyYear, input.Visibility, complete, userID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if oldVisibility == "private" && input.Visibility == "public" {
+		_, err = tx.Exec(
+			`UPDATE follows SET status = 'accepted' WHERE followed_id = ? AND status = 'pending'`,
+			userID,
+		)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+
+	return s.GetUserByID(userID)
+}
+
+// UpdateAvatar actualizează adresa fotografiei de profil și recalculează profile_complete.
+func (s *Store) UpdateAvatar(userID int64, avatarURL string) (*models.User, error) {
+	u, err := s.GetUserByID(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	complete := 0
+	if u.FullName != "" && u.Bio != "" && avatarURL != "" && u.Faculty != "" && u.StudyYear != nil {
+		complete = 1
+	}
+
+	_, err = s.DB.Exec(
+		`UPDATE users SET avatar_url = ?, profile_complete = ? WHERE id = ?`,
+		avatarURL, complete, userID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetUserByID(userID)
+}
