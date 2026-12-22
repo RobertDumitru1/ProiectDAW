@@ -29,6 +29,14 @@ func (app *App) Router() *gin.Engine {
 	api.POST("/register", app.handleRegister)
 	api.POST("/login", app.handleLogin)
 
+	// Etapa 5: căutare și profiluri (accesibile și vizitatorilor, cu autentificare opțională)
+	public := api.Group("")
+	public.Use(app.optionalAuth())
+	{
+		public.GET("/users", app.handleSearchUsers)
+		public.GET("/users/:id", app.handleGetUser)
+	}
+
 	auth := api.Group("")
 	auth.Use(app.requireAuth())
 	{

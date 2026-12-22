@@ -221,3 +221,201 @@ func (s *Store) UpdateAvatar(userID int64, avatarURL string) (*models.User, erro
 
 	return s.GetUserByID(userID)
 }
+
+// GetFollowStatus întoarce starea relației dintre followerID și followedID ("pending", "accepted" sau "").
+func (s *Store) GetFollowStatus(followerID, followedID int64) (string, error) {
+	var status string
+	err := s.DB.QueryRow(
+		`SELECT status FROM follows WHERE follower_id = ? AND followed_id = ?`,
+		followerID, followedID,
+	).Scan(&status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return status, nil
+}
+
+// CanViewProfile este regula unică de vizibilitate („Cine ce vede”), folosită la profil, postări și like.
+func (s *Store) CanViewProfile(viewer *models.User, target *models.User) (bool, error) {
+	if target.Visibility == "public" {
+		return true, nil
+	}
+	if viewer == nil {
+		return false, nil
+	}
+	if viewer.ID == target.ID || viewer.Role == "admin" {
+		return true, nil
+	}
+
+	status, err := s.GetFollowStatus(viewer.ID, target.ID)
+	if err != nil {
+		return false, err
+	}
+	return status == "accepted", nil
+}
+
+// BuildUserProfile construiește profilul văzut de viewer (complet sau doar datele de bază).
+func (s *Store) BuildUserProfile(viewer *models.User, target *models.User) (models.UserProfile, error) {
+	relation := "none"
+	if viewer != nil {
+		if viewer.ID == target.ID {
+			relation = "self"
+		} else {
+			status, err := s.GetFollowStatus(viewer.ID, target.ID)
+			if err != nil {
+				return models.UserProfile{}, err
+			}
+			if status != "" {
+				relation = status
+			}
+		}
+	}
+
+	full, err := s.CanViewProfile(viewer, target)
+	if err != nil {
+		return models.UserProfile{}, err
+	}
+
+	profile := models.UserProfile{
+		ID:         target.ID,
+		FullName:   target.FullName,
+		Bio:        target.Bio,
+		AvatarURL:  target.AvatarURL,
+		Visibility: target.Visibility,
+		Relation:   relation,
+		Full:       full,
+	}
+	if !full {
+		return profile, nil
+	}
+
+	profile.Faculty = target.Faculty
+	if target.StudyYear != nil {
+		profile.StudyYear = *target.StudyYear
+	}
+
+	if err := s.DB.QueryRow(
+		`SELECT COUNT(*) FROM follows WHERE followed_id = ? AND status = 'accepted'`,
+		target.ID,
+	).Scan(&profile.FollowersCount); err != nil {
+		return models.UserProfile{}, err
+	}
+
+	if err := s.DB.QueryRow(
+		`SELECT COUNT(*) FROM follows WHERE follower_id = ? AND status = 'accepted'`,
+		target.ID,
+	).Scan(&profile.FollowingCount); err != nil {
+		return models.UserProfile{}, err
+	}
+
+	if err := s.DB.QueryRow(
+		`SELECT COUNT(*) FROM posts WHERE author_id = ?`,
+		target.ID,
+	).Scan(&profile.PostsCount); err != nil {
+		return models.UserProfile{}, err
+	}
+
+	rows, err := s.DB.Query(
+		`SELECT g.id, g.name, g.subject
+		 FROM group_members gm
+		 JOIN study_groups g ON g.id = gm.group_id
+		 WHERE gm.user_id = ? AND gm.status = 'accepted'
+		 ORDER BY g.created_at DESC, g.id DESC`,
+		target.ID,
+	)
+	if err != nil {
+		return models.UserProfile{}, err
+	}
+	defer rows.Close()
+
+	groups := []models.GroupBrief{}
+	for rows.Next() {
+		var g models.GroupBrief
+		if err := rows.Scan(&g.ID, &g.Name, &g.Subject); err != nil {
+			return models.UserProfile{}, err
+		}
+		groups = append(groups, g)
+	}
+	if err := rows.Err(); err != nil {
+		return models.UserProfile{}, err
+	}
+	profile.Groups = groups
+
+	return profile, nil
+}
+
+// GetVisibleUser întoarce profilul unui student completat (sau al unui admin) după ID.
+func (s *Store) GetVisibleUser(viewer *models.User, targetID int64) (models.UserProfile, error) {
+	target, err := s.GetUserByID(targetID)
+	if err != nil {
+		return models.UserProfile{}, err
+	}
+	if !target.ProfileComplete && target.Role != "admin" {
+		return models.UserProfile{}, models.ErrNotFound
+	}
+	return s.BuildUserProfile(viewer, target)
+}
+
+// SearchUsers caută studenții cu profilul completat după numele normalizat (fără diacritice).
+func (s *Store) SearchUsers(viewer *models.User, normalizedQuery string, page, limit int) ([]models.UserProfile, int, error) {
+	pattern := "%" + escapeLike(normalizedQuery) + "%"
+
+	var total int
+	err := s.DB.QueryRow(
+		`SELECT COUNT(*) FROM users WHERE profile_complete = 1 AND name_search LIKE ? ESCAPE '\'`,
+		pattern,
+	).Scan(&total)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	offset := (page - 1) * limit
+	rows, err := s.DB.Query(
+		`SELECT `+userColumns+`
+		 FROM users
+		 WHERE profile_complete = 1 AND name_search LIKE ? ESCAPE '\'
+		 ORDER BY name_search ASC, id ASC
+		 LIMIT ? OFFSET ?`,
+		pattern, limit, offset,
+	)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	// Citim întâi toate rândurile și închidem cursorul înainte de alte interogări pe conexiunea SQLite.
+	matched := []*models.User{}
+	for rows.Next() {
+		u, err := scanUser(rows)
+		if err != nil {
+			rows.Close()
+			return nil, 0, err
+		}
+		matched = append(matched, u)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, 0, err
+	}
+	rows.Close()
+
+	profiles := make([]models.UserProfile, 0, len(matched))
+	for _, u := range matched {
+		profile, err := s.BuildUserProfile(viewer, u)
+		if err != nil {
+			return nil, 0, err
+		}
+		profiles = append(profiles, profile)
+	}
+
+	return profiles, total, nil
+}
+
+func escapeLike(s string) string {
+	s = strings.ReplaceAll(s, `\`, `\\`)
+	s = strings.ReplaceAll(s, `%`, `\%`)
+	s = strings.ReplaceAll(s, `_`, `\_`)
+	return s
+}

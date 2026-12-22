@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -69,6 +70,51 @@ func (app *App) handleUpdateProfile(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, me)
+}
+
+func (app *App) handleSearchUsers(c *gin.Context) {
+	q := textutil.Normalize(c.Query("q"))
+	if q == "" {
+		writeError(c, http.StatusBadRequest, "scrie un nume")
+		return
+	}
+
+	page, ok := parsePage(c)
+	if !ok {
+		return
+	}
+
+	items, total, err := app.Store.SearchUsers(currentUser(c), q, page, pageSize)
+	if err != nil {
+		internalError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, models.PageResponse{
+		Items: items,
+		Page:  page,
+		Limit: pageSize,
+		Total: total,
+	})
+}
+
+func (app *App) handleGetUser(c *gin.Context) {
+	id, ok := parseID(c, "id")
+	if !ok {
+		return
+	}
+
+	profile, err := app.Store.GetVisibleUser(currentUser(c), id)
+	if errors.Is(err, models.ErrNotFound) {
+		writeError(c, http.StatusNotFound, "studentul nu există")
+		return
+	}
+	if err != nil {
+		internalError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, profile)
 }
 
 // validateTextField elimină spațiile de la capete și verifică numărul de caractere (rune UTF-8).
