@@ -24,6 +24,17 @@ func (app *App) Router() *gin.Engine {
 	api := router.Group("/api")
 	api.GET("/health", app.handleHealth)
 
+	// Etapa 3: conturi și sesiuni
+	api.POST("/register", app.handleRegister)
+	api.POST("/login", app.handleLogin)
+
+	auth := api.Group("")
+	auth.Use(app.requireAuth())
+	{
+		auth.POST("/logout", app.handleLogout)
+		auth.GET("/me", app.handleGetMe)
+	}
+
 	return router
 }
 
