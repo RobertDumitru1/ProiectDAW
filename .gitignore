@@ -1,0 +1,17 @@
+# Baza de date SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Fișiere încărcate și configurare locală
+uploads/
+.env
+cookies.txt
+
+# Build și binare
+build/
+backend/*.exe
+backend/studyhub
+frontend/node_modules/
+frontend/dist/
