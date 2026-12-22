@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useAction } from '../hooks/useAction'
 
-// user.relation: none | pending | accepted | self
 export default function FollowButton({ user, onChange }) {
   const { me } = useAuth()
   const toast = useToast()

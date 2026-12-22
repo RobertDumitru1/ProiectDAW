@@ -2,7 +2,6 @@ import { Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Avatar from './Avatar'
 
-// Un student într-o listă. `children` sunt butoanele din dreapta (acceptă, elimină...).
 export default function UserRow({ user, children }) {
   return (
     <li className="row">

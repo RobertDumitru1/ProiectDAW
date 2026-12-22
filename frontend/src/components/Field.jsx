@@ -1,6 +1,5 @@
 import { useId } from 'react'
 
-// Etichetă + câmp + indiciu + eroare. `as` alege elementul: input, textarea sau select.
 export default function Field({ label, hint, error, as: Tag = 'input', children, ...props }) {
   const id = useId()
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')

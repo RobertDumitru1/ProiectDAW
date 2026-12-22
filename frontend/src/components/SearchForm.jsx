@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-// Textul căutat stă în adresă (?q=ana), deci rezultatele se pot reîncărca și trimite ca link.
 export default function SearchForm({ label, placeholder }) {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''

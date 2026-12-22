@@ -1,7 +1,3 @@
-// Backend simulat, folosit doar în modul demo și în teste.
-// Respectă contractul din API.md, deci arată și cum trebuie să se poarte serverul Go.
-// Datele stau în localStorage, în browserul curent.
-
 import { createSeed } from './seed'
 
 const DB_KEY = 'studyhub-demo-db'
@@ -16,7 +12,7 @@ function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key))
   } catch {
-    return null // în teste sau cu stocarea blocată, datele rămân doar în memorie
+    return null
   }
 }
 
@@ -25,7 +21,6 @@ function save() {
     localStorage.setItem(DB_KEY, JSON.stringify(db))
     localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUserId))
   } catch {
-    // la fel: continuăm din memorie
   }
 }
 
@@ -34,8 +29,6 @@ export function resetMock() {
   sessionUserId = null
   save()
 }
-
-// ---------- Ajutoare ----------
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -52,7 +45,6 @@ const now = () => Math.floor(Date.now() / 1000)
 const nextId = () => ++db.lastId
 const byNewest = (a, b) => b.created_at - a.created_at || b.id - a.id
 
-// "Ștefan" și "stefan" devin același text.
 const normalize = (text) =>
   text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim()
 
@@ -88,15 +80,12 @@ const findFollow = (from, to) => db.follows.find((f) => f.from === from && f.to 
 const findMember = (groupId, userId) =>
   db.members.find((m) => m.group_id === groupId && m.user_id === userId)
 
-// Regula de vizibilitate: cine vede un profil complet.
 function canView(viewer, target) {
   if (target.visibility === 'public') return true
   if (!viewer) return false
   if (viewer.id === target.id || viewer.role === 'admin') return true
   return findFollow(viewer.id, target.id)?.status === 'accepted'
 }
-
-// ---------- Forma răspunsurilor ----------
 
 const brief = (u) => ({ id: u.id, full_name: u.full_name, bio: u.bio, avatar_url: u.avatar_url })
 
@@ -161,9 +150,6 @@ const groupUsers = (groupId, status) =>
     .filter((m) => m.group_id === groupId && m.status === status)
     .map((m) => brief(db.users.find((u) => u.id === m.user_id)))
 
-// ---------- Rutele ----------
-// Acces: public | user (autentificat) | member (și profil complet) | admin
-
 const routes = []
 const on = (method, path, access, handler) => {
   const pattern = new RegExp('^' + path.replace(/:(\w+)/g, '(?<$1>\\d+)') + '$')
@@ -172,7 +158,6 @@ const on = (method, path, access, handler) => {
 
 on('GET', '/health', 'public', () => [200, { status: 'ok' }])
 
-// Conturi și sesiuni
 on('POST', '/register', 'public', ({ body }) => {
   const email = String(body?.email ?? '').trim().toLowerCase()
   const password = String(body?.password ?? '')
@@ -190,7 +175,6 @@ on('POST', '/register', 'public', ({ body }) => {
 
 on('POST', '/login', 'public', ({ body }) => {
   const email = String(body?.email ?? '').trim().toLowerCase()
-  // Parola este în clar doar aici, în demo. Serverul Go păstrează hash bcrypt.
   const user = db.users.find((u) => u.email === email && u.password === body?.password)
   if (!user) fail(401, 'email sau parolă greșite')
   sessionUserId = user.id
@@ -204,7 +188,6 @@ on('POST', '/logout', 'user', () => {
 
 on('GET', '/me', 'user', ({ me }) => [200, showMe(me)])
 
-// Profil
 on('PUT', '/me/profile', 'user', ({ me, body }) => {
   const full_name = text(body, 'full_name', 'numele', 3, 100)
   const bio = text(body, 'bio', 'descrierea', 1, 300)
@@ -218,7 +201,6 @@ on('PUT', '/me/profile', 'user', ({ me, body }) => {
   const becomesPublic = me.visibility === 'private' && body.visibility === 'public'
   Object.assign(me, { full_name, bio, faculty, study_year, visibility: body.visibility })
   if (becomesPublic) {
-    // Un profil public nu mai cere aprobare, deci cererile în așteptare se acceptă.
     for (const f of db.follows) if (f.to === me.id) f.status = 'accepted'
   }
   return [200, showMe(me)]
@@ -238,7 +220,6 @@ on('PUT', '/me/avatar', 'user', async ({ me, body }) => {
   return [200, showMe(me)]
 })
 
-// Căutare și profiluri
 on('GET', '/users', 'public', ({ me, params }) => {
   const q = normalize(params.get('q') ?? '')
   if (!q) fail(400, 'scrie un nume')
@@ -258,7 +239,6 @@ on('GET', '/users/:id/posts', 'public', ({ me, id, params }) => {
   return [200, { ...page, items: page.items.map((p) => showPost(me, p)) }]
 })
 
-// Urmărire
 on('POST', '/users/:id/follow', 'member', ({ me, id }) => {
   const target = findUser(id)
   if (target.id === me.id) fail(400, 'nu te poți urmări pe tine')
@@ -296,7 +276,6 @@ on('DELETE', '/me/follow-requests/:id', 'member', ({ me, id }) => {
   return [204]
 })
 
-// Postări
 on('GET', '/feed', 'member', ({ me, params }) => {
   const posts = db.posts
     .filter((p) => findFollow(me.id, p.author_id)?.status === 'accepted')
@@ -363,7 +342,6 @@ on('DELETE', '/posts/:id/like', 'member', ({ me, id }) => {
   return [204]
 })
 
-// Grupuri
 on('GET', '/groups', 'user', ({ me, params }) => {
   const q = normalize(params.get('q') ?? '')
   const found = db.groups
@@ -456,7 +434,6 @@ on('DELETE', '/groups/:id/members/:userId', 'member', ({ me, id, userId }) => {
   return [204]
 })
 
-// Administrare
 on('GET', '/admin/users', 'admin', ({ params }) => {
   const page = paginate([...db.users].sort((a, b) => a.id - b.id), params)
   return [200, {
@@ -468,7 +445,6 @@ on('GET', '/admin/users', 'admin', ({ params }) => {
 on('DELETE', '/admin/users/:id', 'admin', ({ id }) => {
   const user = db.users.find((u) => u.id === id) ?? fail(404, 'contul nu există')
   if (user.role === 'admin') fail(403, 'un cont de administrator nu poate fi șters')
-  // Echivalentul lui ON DELETE CASCADE din schema.sql.
   for (const p of db.posts.filter((p) => p.author_id === id)) removePost(p.id)
   for (const g of db.groups.filter((g) => g.moderator_id === id)) removeGroup(g.id)
   db.likes = db.likes.filter((l) => l.user_id !== id)
@@ -477,8 +453,6 @@ on('DELETE', '/admin/users/:id', 'admin', ({ id }) => {
   db.users = db.users.filter((u) => u.id !== id)
   return [204]
 })
-
-// ---------- Punctul de intrare ----------
 
 export async function handle(method, url, body) {
   const [path, search] = url.split('?')
@@ -495,7 +469,6 @@ export async function handle(method, url, body) {
       me, body, params: new URLSearchParams(search), id: Number(id), userId: Number(userId),
     })
     if (method !== 'GET') save()
-    // Copie, ca paginile să nu poată modifica datele "serverului".
     return { status, data: structuredClone(data) }
   } catch (error) {
     if (error instanceof HttpError) return { status: error.status, data: { error: error.message } }

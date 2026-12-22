@@ -1,5 +1,3 @@
-// Datele inițiale pentru modul demo. Persoanele și conturile sunt inventate.
-
 export const DEMO_PASSWORD = 'parola123'
 
 export const DEMO_ACCOUNTS = [
@@ -11,7 +9,6 @@ export const DEMO_ACCOUNTS = [
 const HOUR = 3600
 const DAY = 24 * HOUR
 
-// Un portret simplu, desenat, în locul unei fotografii reale.
 function portrait(background, hair, skin, shirt, long) {
   const back = long ? `<path d="M22 44q-4-28 18-28t18 28v14H22z" fill="${hair}"/>` : ''
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">

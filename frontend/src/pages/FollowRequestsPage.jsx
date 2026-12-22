@@ -15,7 +15,7 @@ export default function FollowRequestsPage() {
     await action(user.id)
     toast(message)
     state.reload()
-    refresh() // actualizează numărul de lângă „Cereri” din meniu
+    refresh()
   }
 
   return (

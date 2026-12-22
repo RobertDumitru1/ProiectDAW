@@ -1,7 +1,6 @@
 import { useAction } from '../hooks/useAction'
 import UserRow from './UserRow'
 
-// Cereri în așteptare, cu Acceptă și Respinge. Folosită la urmărire și la grupuri.
 export default function RequestList({ users, onAccept, onReject }) {
   const [run, busy] = useAction()
   return (

@@ -1,11 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-// Aceste componente doar ascund pagini în interfață.
-// Autorizarea reală se face pe server, la fiecare cerere.
-
 function toLogin(location) {
-  // Ținem minte pagina cerută, ca să revenim la ea după autentificare.
   return <Navigate to="/autentificare" replace state={{ from: location.pathname }} />
 }
 

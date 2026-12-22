@@ -12,7 +12,6 @@ import { validatePost } from '../lib/validate'
 
 const EMPTY = { kind: 'rezumat', title: '', subject: '', content: '' }
 
-// Aceeași pagină pentru /postari/noua și /postari/:id/editare.
 export default function PostFormPage() {
   const { id } = useParams()
   return (

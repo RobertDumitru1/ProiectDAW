@@ -1,7 +1,3 @@
-// Verificări făcute înainte de trimitere, ca utilizatorul să afle imediat ce lipsește.
-// Serverul le repetă: verificarea din browser poate fi ocolită.
-// Fiecare funcție întoarce un obiect { câmp: mesaj }; obiect gol înseamnă date corecte.
-
 export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 
@@ -23,7 +19,6 @@ export function validateRegister({ email, password, confirm }) {
   if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
     errors.email = 'Scrie o adresă de email validă, de exemplu ana@student.ro.'
   }
-  // bcrypt numără octeți, nu caractere: "ă" ocupă doi.
   const bytes = new TextEncoder().encode(password).length
   if (bytes < 8) errors.password = 'Parola trebuie să aibă cel puțin 8 caractere.'
   else if (bytes > 72) errors.password = 'Parola este prea lungă (maximum 72 de octeți).'

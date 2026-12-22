@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../context/ToastContext'
 
-// Pentru butoane care trimit o cerere: blochează dublul clic și arată erorile.
-//   const [run, busy] = useAction()
-//   <button disabled={busy} onClick={() => run(async () => { ... })}>
 export function useAction() {
   const [busy, setBusy] = useState(false)
   const toast = useToast()

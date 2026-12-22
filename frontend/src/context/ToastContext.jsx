@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 
 const ToastContext = createContext(null)
 
-// const toast = useToast();  toast('Postare publicată')
 export const useToast = () => useContext(ToastContext)
 
 export function ToastProvider({ children }) {

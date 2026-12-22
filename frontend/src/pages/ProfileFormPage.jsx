@@ -26,7 +26,6 @@ export default function ProfileFormPage() {
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
 
-  // Adresa temporară a pozei alese se eliberează când se schimbă poza sau se închide pagina.
   useEffect(() => {
     if (!file) return
     const url = URL.createObjectURL(file)

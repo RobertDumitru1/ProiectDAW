@@ -27,7 +27,6 @@ func (app *App) handleRegister(c *gin.Context) {
 		return
 	}
 
-	// bcrypt lucrează pe octeți (limita algoritmului este 72 de octeți).
 	passwordBytes := len(input.Password)
 	if passwordBytes < 8 || passwordBytes > 72 {
 		writeError(c, http.StatusBadRequest, "parola trebuie să aibă între 8 și 72 de octeți")
@@ -137,7 +136,6 @@ func generateSessionToken() (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
-// isValidEmail verifică forma de bază ceva@domeniu.extensie, fără spații.
 func isValidEmail(email string) bool {
 	if email == "" || strings.ContainsAny(email, " \t\r\n") {
 		return false

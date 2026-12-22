@@ -8,7 +8,6 @@ import { useAuth } from '../context/AuthContext'
 import { useLoad } from '../hooks/useLoad'
 import { useTitle } from '../hooks/useTitle'
 
-// Aceeași adresă, "/", arată altceva în funcție de cine o deschide.
 export default function HomePage() {
   const { me } = useAuth()
   if (!me) return <Welcome />
@@ -51,7 +50,6 @@ function Welcome() {
 
   return (
     <section className="cover">
-      {/* Eticheta de pe coperta unui caiet: câmpul „Numele” este chiar căutarea. */}
       <div className="cover-label">
         <h1>Învață pentru examene cu materialele colegilor tăi</h1>
         <form className="cover-form" onSubmit={handleSubmit} role="search">

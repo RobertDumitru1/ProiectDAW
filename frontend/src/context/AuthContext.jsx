@@ -5,9 +5,6 @@ const AuthContext = createContext(null)
 
 export const useAuth = () => useContext(AuthContext)
 
-// Ține minte utilizatorul curent pentru toată aplicația.
-// Cookie-ul de sesiune este HttpOnly, deci JavaScript nu îl poate citi:
-// singurul mod de a afla cine este autentificat este întrebarea GET /me.
 export function AuthProvider({ children }) {
   const [me, setMe] = useState(null)
   const [ready, setReady] = useState(false)

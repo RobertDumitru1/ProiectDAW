@@ -23,7 +23,6 @@ export default function ProfilePage() {
         {(user) => (
           <>
             <ProfileHead user={user} onChange={state.reload} />
-            {/* user.full este decis de server, după regula de vizibilitate. */}
             {user.full ? <Activity user={user} /> : <PrivateNotice user={user} />}
           </>
         )}

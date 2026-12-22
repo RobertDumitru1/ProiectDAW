@@ -117,7 +117,6 @@ func (app *App) handleGetUser(c *gin.Context) {
 	c.JSON(http.StatusOK, profile)
 }
 
-// validateTextField elimină spațiile de la capete și verifică numărul de caractere (rune UTF-8).
 func validateTextField(raw, label string, min, max int) (string, string) {
 	trimmed := strings.TrimSpace(raw)
 	length := utf8.RuneCountInString(trimmed)

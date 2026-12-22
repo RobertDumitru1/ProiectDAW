@@ -18,7 +18,6 @@ import (
 	"studyhub/models"
 )
 
-// Un fișier PNG minimal valid (semnătura reală PNG + IHDR), verificat de http.DetectContentType.
 var validPNG = []byte{
 	0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
 	0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
@@ -54,7 +53,6 @@ func (e *testEnv) uploadAvatar(cookie *http.Cookie, fieldName, fileName string, 
 	return rec
 }
 
-// registerAndComplete creează un student, îl autentifică și îi completează profilul + fotografia.
 func (e *testEnv) registerAndComplete(email, fullName, faculty string, year int, visibility string) (int64, *http.Cookie) {
 	e.t.Helper()
 
@@ -114,7 +112,6 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 	}, nil)
 	cookie := findSessionCookie(login)
 
-	// 1. An de studiu în afara intervalului 1..6 -> 400
 	for _, badYear := range []int{0, 7, -1} {
 		res := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
 			"full_name":  "Ana Popescu",
@@ -128,7 +125,6 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 		}
 	}
 
-	// 2. Nume format doar din spații -> 400
 	spacesRes := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
 		"full_name":  "     ",
 		"bio":        "Salut",
@@ -140,7 +136,6 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 		t.Fatalf("numele gol trebuia respins cu 400, am primit %d", spacesRes.Code)
 	}
 
-	// 3. Salvarea câmpurilor fără fotografie păstrează profile_complete = false
 	textOnly := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
 		"full_name":  "Ana Popescu",
 		"bio":        "Salut",
@@ -157,13 +152,11 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 		t.Fatalf("profilul nu trebuie marcat complet fără fotografie")
 	}
 
-	// 4. Fișier text redenumit .png -> respins cu 415 din verificarea conținutului
 	fakeImg := env.uploadAvatar(cookie, "avatar", "fals.png", []byte("acesta este un text, nu o imagine"))
 	if fakeImg.Code != http.StatusUnsupportedMediaType {
 		t.Fatalf("așteptam 415 pentru conținut non-imagine, am primit %d", fakeImg.Code)
 	}
 
-	// 5. Fișier peste 2 MB -> respins cu 413
 	tooBig := make([]byte, maxAvatarBytes+100)
 	copy(tooBig, validPNG)
 	bigRes := env.uploadAvatar(cookie, "avatar", "mare.png", tooBig)
@@ -171,7 +164,6 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 		t.Fatalf("așteptam 413 pentru fișier > 2 MB, am primit %d", bigRes.Code)
 	}
 
-	// 6. Fotografie validă -> 200, nume generat pe server, profile_complete devine true, servire la /api/avatars/
 	okAvatar := env.uploadAvatar(cookie, "avatar", "../../nume-periculos.png", validPNG)
 	if okAvatar.Code != http.StatusOK {
 		t.Fatalf("așteptam 200 la avatar valid, am primit %d: %s", okAvatar.Code, okAvatar.Body.String())
@@ -198,13 +190,11 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 	env.registerAndComplete("stefania@demo.ro", "Ștefania Dobre", "Matematică și Informatică", 1, "private")
 	env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Cibernetică", 2, "public")
 
-	// Cont necompletat: nu trebuie să apară în căutare
 	env.requestJSON(http.MethodPost, "/api/register", map[string]string{
 		"email":    "stefan-incomplet@demo.ro",
 		"password": "parola123",
 	}, nil)
 
-	// Vizitator fără cont caută "stef" -> găsește Ștefan și Ștefania
 	res := env.requestJSON(http.MethodGet, "/api/users?q=stef", nil, nil)
 	if res.Code != http.StatusOK {
 		t.Fatalf("așteptam 200 la căutare, am primit %d: %s", res.Code, res.Body.String())
@@ -223,7 +213,6 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 		t.Fatalf("așteptam 2 studenți găsiți, am primit total=%d len=%d", payload.Total, len(payload.Items))
 	}
 
-	// În rezultatele căutării, profilul privat (Ștefania) NU trimite facultatea în JSON
 	for _, item := range payload.Items {
 		if item["visibility"] == "private" {
 			if _, exists := item["faculty"]; exists {
@@ -235,14 +224,12 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 		}
 	}
 
-	// Fără q -> 400
 	noQuery := env.requestJSON(http.MethodGet, "/api/users", nil, nil)
 	if noQuery.Code != http.StatusBadRequest {
 		t.Fatalf("așteptam 400 fără q, am primit %d", noQuery.Code)
 	}
 }
 
-// TestVisibilityTable verifică fiecare rând din tabelul „Cine ce vede” (Etapa 5).
 func TestVisibilityTable(t *testing.T) {
 	env := newTestEnv(t)
 
@@ -263,7 +250,6 @@ func TestVisibilityTable(t *testing.T) {
 		"accepted@demo.ro", "Vlad Urmăritor", "Chimie", 5, "public",
 	)
 
-	// Creăm contul de administrator
 	adminHash, _ := bcrypt.GenerateFromPassword([]byte("admin12345"), bcrypt.DefaultCost)
 	if err := env.app.Store.EnsureAdmin("admin@demo.ro", string(adminHash)); err != nil {
 		t.Fatalf("EnsureAdmin: %v", err)
@@ -274,7 +260,6 @@ func TestVisibilityTable(t *testing.T) {
 	}, nil)
 	adminCookie := findSessionCookie(adminLogin)
 
-	// Inserăm relațiile pending și accepted către profilul privat pentru testarea regulii de vizibilitate.
 	now := time.Now().Unix()
 	if _, err := env.app.Store.DB.Exec(
 		`INSERT INTO follows (follower_id, followed_id, status, created_at) VALUES (?, ?, 'pending', ?), (?, ?, 'accepted', ?)`,
@@ -297,25 +282,19 @@ func TestVisibilityTable(t *testing.T) {
 		wantFull     bool
 		wantRelation string
 	}{
-		// Rândul 1: Vizitator
 		{"Vizitator -> Profil public", pubID, nil, true, "none"},
 		{"Vizitator -> Profil privat", privID, nil, false, "none"},
 
-		// Rândul 2a: Student fără relație
 		{"Student fără relație -> Profil public", pubID, strangerCookie, true, "none"},
 		{"Student fără relație -> Profil privat", privID, strangerCookie, false, "none"},
 
-		// Rândul 2b: Student cu cerere în așteptare
 		{"Student cu cerere în așteptare -> Profil privat", privID, pendingCookie, false, "pending"},
 
-		// Rândul 3: Urmăritor acceptat
 		{"Urmăritor acceptat -> Profil privat", privID, acceptedCookie, true, "accepted"},
 
-		// Rândul 4: Proprietarul
 		{"Proprietarul -> Profil public", pubID, pubOwnerCookie, true, "self"},
 		{"Proprietarul -> Profil privat", privID, privOwnerCookie, true, "self"},
 
-		// Rândul 5: Administrator
 		{"Administrator -> Profil public", pubID, adminCookie, true, "none"},
 		{"Administrator -> Profil privat", privID, adminCookie, true, "none"},
 	}

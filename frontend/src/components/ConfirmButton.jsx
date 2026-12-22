@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { useAction } from '../hooks/useAction'
 
-// Buton pentru acțiuni care nu pot fi anulate: cere confirmare într-un dialog.
 export default function ConfirmButton({ label, title, message, onConfirm, icon: Icon, small }) {
   const dialog = useRef(null)
   const [run, busy] = useAction()

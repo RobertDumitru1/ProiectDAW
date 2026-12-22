@@ -53,19 +53,16 @@ func scanUser(scanner rowScanner) (*models.User, error) {
 	return &u, nil
 }
 
-// GetUserByID caută un utilizator după ID-ul său.
 func (s *Store) GetUserByID(id int64) (*models.User, error) {
 	row := s.DB.QueryRow(`SELECT `+userColumns+` FROM users WHERE id = ?`, id)
 	return scanUser(row)
 }
 
-// GetUserByEmail caută un utilizator după adresa de email.
 func (s *Store) GetUserByEmail(email string) (*models.User, error) {
 	row := s.DB.QueryRow(`SELECT `+userColumns+` FROM users WHERE email = ?`, email)
 	return scanUser(row)
 }
 
-// CreateUser înregistrează un student nou cu profilul încă necompletat.
 func (s *Store) CreateUser(email, passwordHash string) (*models.User, error) {
 	var count int
 	if err := s.DB.QueryRow(`SELECT COUNT(*) FROM users WHERE email = ?`, email).Scan(&count); err != nil {
@@ -95,7 +92,6 @@ func (s *Store) CreateUser(email, passwordHash string) (*models.User, error) {
 	return s.GetUserByID(id)
 }
 
-// EnsureAdmin creează sau actualizează contul de administrator configurat la pornirea serverului.
 func (s *Store) EnsureAdmin(email, passwordHash string) error {
 	existing, err := s.GetUserByEmail(email)
 	if err != nil && !errors.Is(err, models.ErrNotFound) {
@@ -119,7 +115,6 @@ func (s *Store) EnsureAdmin(email, passwordHash string) error {
 	return err
 }
 
-// BuildMe construiește structura Me cerută de frontend pentru utilizatorul autentificat.
 func (s *Store) BuildMe(u *models.User) (models.Me, error) {
 	var pending int
 	err := s.DB.QueryRow(
@@ -145,8 +140,6 @@ func (s *Store) BuildMe(u *models.User) (models.Me, error) {
 	}, nil
 }
 
-// UpdateProfile salvează datele profilului într-o tranzacție.
-// Dacă profilul trece de la privat la public, cererile de urmărire în așteptare devin acceptate.
 func (s *Store) UpdateProfile(userID int64, input models.ProfileInput, nameSearch string) (*models.User, error) {
 	tx, err := s.DB.Begin()
 	if err != nil {
@@ -199,7 +192,6 @@ func (s *Store) UpdateProfile(userID int64, input models.ProfileInput, nameSearc
 	return s.GetUserByID(userID)
 }
 
-// UpdateAvatar actualizează adresa fotografiei de profil și recalculează profile_complete.
 func (s *Store) UpdateAvatar(userID int64, avatarURL string) (*models.User, error) {
 	u, err := s.GetUserByID(userID)
 	if err != nil {
@@ -222,7 +214,6 @@ func (s *Store) UpdateAvatar(userID int64, avatarURL string) (*models.User, erro
 	return s.GetUserByID(userID)
 }
 
-// GetFollowStatus întoarce starea relației dintre followerID și followedID ("pending", "accepted" sau "").
 func (s *Store) GetFollowStatus(followerID, followedID int64) (string, error) {
 	var status string
 	err := s.DB.QueryRow(
@@ -238,7 +229,6 @@ func (s *Store) GetFollowStatus(followerID, followedID int64) (string, error) {
 	return status, nil
 }
 
-// CanViewProfile este regula unică de vizibilitate („Cine ce vede”), folosită la profil, postări și like.
 func (s *Store) CanViewProfile(viewer *models.User, target *models.User) (bool, error) {
 	if target.Visibility == "public" {
 		return true, nil
@@ -257,7 +247,6 @@ func (s *Store) CanViewProfile(viewer *models.User, target *models.User) (bool, 
 	return status == "accepted", nil
 }
 
-// BuildUserProfile construiește profilul văzut de viewer (complet sau doar datele de bază).
 func (s *Store) BuildUserProfile(viewer *models.User, target *models.User) (models.UserProfile, error) {
 	relation := "none"
 	if viewer != nil {
@@ -347,7 +336,6 @@ func (s *Store) BuildUserProfile(viewer *models.User, target *models.User) (mode
 	return profile, nil
 }
 
-// GetVisibleUser întoarce profilul unui student completat (sau al unui admin) după ID.
 func (s *Store) GetVisibleUser(viewer *models.User, targetID int64) (models.UserProfile, error) {
 	target, err := s.GetUserByID(targetID)
 	if err != nil {
@@ -359,7 +347,6 @@ func (s *Store) GetVisibleUser(viewer *models.User, targetID int64) (models.User
 	return s.BuildUserProfile(viewer, target)
 }
 
-// SearchUsers caută studenții cu profilul completat după numele normalizat (fără diacritice).
 func (s *Store) SearchUsers(viewer *models.User, normalizedQuery string, page, limit int) ([]models.UserProfile, int, error) {
 	pattern := "%" + escapeLike(normalizedQuery) + "%"
 
@@ -385,7 +372,6 @@ func (s *Store) SearchUsers(viewer *models.User, normalizedQuery string, page, l
 		return nil, 0, err
 	}
 
-	// Citim întâi toate rândurile și închidem cursorul înainte de alte interogări pe conexiunea SQLite.
 	matched := []*models.User{}
 	for rows.Next() {
 		u, err := scanUser(rows)

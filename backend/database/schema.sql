@@ -1,6 +1,3 @@
--- Cele 7 tabele ale platformei StudyHub.
--- Cheile străine cu ON DELETE CASCADE șterg automat datele legate de un cont sau o postare.
-
 CREATE TABLE IF NOT EXISTS users (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     email            TEXT NOT NULL UNIQUE,

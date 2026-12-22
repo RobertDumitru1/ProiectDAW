@@ -7,7 +7,6 @@ export const KINDS = {
 const relative = new Intl.RelativeTimeFormat('ro', { numeric: 'auto' })
 const absolute = new Intl.DateTimeFormat('ro', { day: 'numeric', month: 'long', year: 'numeric' })
 
-// API-ul trimite timpul ca în Lab 8: secunde Unix.
 export function formatTime(seconds, now = Date.now()) {
   const minutes = Math.round((now / 1000 - seconds) / 60)
   if (minutes < 1) return 'chiar acum'
@@ -21,7 +20,6 @@ export function formatTime(seconds, now = Date.now()) {
 
 export const formatDate = (seconds) => absolute.format(new Date(seconds * 1000))
 
-// 1 membru, 5 membri, 20 de membri, 101 membri
 export function count(n, one, many) {
   if (n === 1) return `1 ${one}`
   const rest = n % 100
@@ -29,7 +27,6 @@ export function count(n, one, many) {
   return `${n} ${needsDe ? 'de ' : ''}${many}`
 }
 
-// Primele caractere dintr-un text, fără să taie un cuvânt la mijloc.
 export function preview(text, max) {
   if (text.length <= max) return text
   return text.slice(0, max).replace(/\s+\S*$/, '') + '…'

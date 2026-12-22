@@ -12,7 +12,6 @@ export default function LoginPage() {
   const { state } = useLocation()
   const form = useForm({ email: '', password: '' })
 
-  // După autentificare, GuestOnly face singur redirecționarea.
   const send = ({ email, password }) => login(email.trim(), password)
   const explain = (error) =>
     error.status === 401 ? { form: 'Emailul sau parola nu sunt corecte.' } : null

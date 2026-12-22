@@ -1,6 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
 
-// Pagina curentă stă în adresă (?page=2), deci funcționează butonul Înapoi și linkurile trimise.
 export function usePage() {
   const [params] = useSearchParams()
   const page = Number(params.get('page'))

@@ -2,7 +2,6 @@ package models
 
 import "encoding/json"
 
-// User reprezintă rândul complet din tabela users (folosit intern în backend).
 type User struct {
 	ID              int64
 	Email           string
@@ -19,7 +18,6 @@ type User struct {
 	CreatedAt       int64
 }
 
-// UserBrief apare în liste, la autorul unei postări, la moderator și la membri.
 type UserBrief struct {
 	ID        int64  `json:"id"`
 	FullName  string `json:"full_name"`
@@ -27,7 +25,6 @@ type UserBrief struct {
 	AvatarURL string `json:"avatar_url"`
 }
 
-// Brief construiește rezumatul public de bază al unui utilizator.
 func (u User) Brief() UserBrief {
 	return UserBrief{
 		ID:        u.ID,
@@ -37,14 +34,12 @@ func (u User) Brief() UserBrief {
 	}
 }
 
-// GroupBrief este forma scurtă a unui grup afișată pe profilul complet al unui student.
 type GroupBrief struct {
 	ID      int64  `json:"id"`
 	Name    string `json:"name"`
 	Subject string `json:"subject"`
 }
 
-// Me este răspunsul pentru utilizatorul autentificat curent (GET /me, login, register, profil).
 type Me struct {
 	ID              int64  `json:"id"`
 	FullName        string `json:"full_name"`
@@ -59,13 +54,11 @@ type Me struct {
 	PendingRequests int    `json:"pending_requests"`
 }
 
-// AdminUser apare în lista paginată din panoul de administrare (Me + created_at).
 type AdminUser struct {
 	Me
 	CreatedAt int64 `json:"created_at"`
 }
 
-// UserProfile este profilul unui student văzut din exterior (GET /users/:id și căutare).
 type UserProfile struct {
 	ID             int64
 	FullName       string
@@ -102,8 +95,6 @@ type userFullJSON struct {
 	Groups         []GroupBrief `json:"groups"`
 }
 
-// MarshalJSON garantează că un profil privat neacceptat (Full == false)
-// nu trimite niciodată câmpurile de la faculty în jos în răspunsul JSON.
 func (u UserProfile) MarshalJSON() ([]byte, error) {
 	base := userBaseJSON{
 		ID:         u.ID,
@@ -133,7 +124,6 @@ func (u UserProfile) MarshalJSON() ([]byte, error) {
 	})
 }
 
-// Post reprezintă un material de studiu publicat de un student.
 type Post struct {
 	ID         int64     `json:"id"`
 	Kind       string    `json:"kind"`
@@ -146,7 +136,6 @@ type Post struct {
 	LikedByMe  bool      `json:"liked_by_me"`
 }
 
-// Group reprezintă un grup de studiu. Members apare doar la GET /groups/:id.
 type Group struct {
 	ID           int64       `json:"id"`
 	Name         string      `json:"name"`
@@ -159,15 +148,12 @@ type Group struct {
 	Members      []UserBrief `json:"members,omitempty"`
 }
 
-// PageResponse este forma comună a tuturor răspunsurilor paginate din API.
 type PageResponse struct {
 	Items any `json:"items"`
 	Page  int `json:"page"`
 	Limit int `json:"limit"`
 	Total int `json:"total"`
 }
-
-// Structuri pentru corpul cererilor JSON primite de la client.
 
 type AuthInput struct {
 	Email    string `json:"email"`

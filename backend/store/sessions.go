@@ -10,13 +10,11 @@ import (
 	"studyhub/models"
 )
 
-// hashToken calculează amprenta SHA-256 a tokenului, ca în baza de date să nu stea tokenul în clar.
 func hashToken(rawToken string) string {
 	sum := sha256.Sum256([]byte(rawToken))
 	return hex.EncodeToString(sum[:])
 }
 
-// CreateSession salvează o sesiune nouă pentru utilizator.
 func (s *Store) CreateSession(userID int64, rawToken string, expiresAt int64) error {
 	tokenHash := hashToken(rawToken)
 	now := time.Now().Unix()
@@ -28,7 +26,6 @@ func (s *Store) CreateSession(userID int64, rawToken string, expiresAt int64) er
 	return err
 }
 
-// GetUserBySession întoarce utilizatorul asociat tokenului dacă sesiunea există și nu a expirat.
 func (s *Store) GetUserBySession(rawToken string, now int64) (*models.User, error) {
 	tokenHash := hashToken(rawToken)
 
@@ -53,7 +50,6 @@ func (s *Store) GetUserBySession(rawToken string, now int64) (*models.User, erro
 	return s.GetUserByID(userID)
 }
 
-// DeleteSession șterge sesiunea la delogare.
 func (s *Store) DeleteSession(rawToken string) error {
 	tokenHash := hashToken(rawToken)
 	_, err := s.DB.Exec(`DELETE FROM sessions WHERE token_hash = ?`, tokenHash)

@@ -1,6 +1,3 @@
-// Tratează într-un singur loc cele patru situații ale unei liste sau pagini:
-// eroare, încărcare, listă goală, date.
-//   <AsyncView state={feed} empty={<p>...</p>}>{(data) => ...}</AsyncView>
 export default function AsyncView({ state, empty, children }) {
   if (state.error) {
     const canRetry = ![403, 404].includes(state.error.status)

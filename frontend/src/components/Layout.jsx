@@ -64,7 +64,6 @@ export default function Layout() {
       {serverError && <p className="server-error" role="alert">{serverError}</p>}
 
       <main id="continut" className="main">
-        {/* Așteptăm răspunsul la GET /me, altfel paginile protejate ar trimite la autentificare. */}
         {ready ? <Outlet /> : <p className="status" role="status">Se încarcă…</p>}
       </main>
     </>

@@ -2,7 +2,6 @@ import AsyncView from './AsyncView'
 import Pagination from './Pagination'
 import PostCard from './PostCard'
 
-// Listă de postări cu paginare, folosită în flux și pe profil.
 export default function PostList({ state, empty }) {
   const replace = (changed) => state.setData((data) => ({
     ...data,

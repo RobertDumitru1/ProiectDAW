@@ -1,6 +1,5 @@
 import { useTitle } from '../hooks/useTitle'
 
-// Foaia de caiet pe care stă fiecare pagină: titlu, acțiune opțională, conținut.
 export default function Sheet({ title, intro, action, children }) {
   useTitle(title)
   return (

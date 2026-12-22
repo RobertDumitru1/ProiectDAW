@@ -14,7 +14,6 @@ const (
 	contextUserKey    = "currentUser"
 )
 
-// currentUser întoarce utilizatorul autentificat din contextul cererii (sau nil pentru vizitator).
 func currentUser(c *gin.Context) *models.User {
 	val, exists := c.Get(contextUserKey)
 	if !exists {
@@ -24,7 +23,6 @@ func currentUser(c *gin.Context) *models.User {
 	return user
 }
 
-// optionalAuth verifică cookie-ul de sesiune dacă există, dar lasă cererea să treacă și fără cont.
 func (app *App) optionalAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := c.Cookie(sessionCookieName)
@@ -38,7 +36,6 @@ func (app *App) optionalAuth() gin.HandlerFunc {
 	}
 }
 
-// requireAuth respinge cu 401 orice cerere fără o sesiune validă.
 func (app *App) requireAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := c.Cookie(sessionCookieName)
@@ -60,7 +57,6 @@ func (app *App) requireAuth() gin.HandlerFunc {
 	}
 }
 
-// requireCompleteProfile cere ca utilizatorul autentificat să își fi completat profilul.
 func (app *App) requireCompleteProfile() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := currentUser(c)
@@ -78,7 +74,6 @@ func (app *App) requireCompleteProfile() gin.HandlerFunc {
 	}
 }
 
-// requireAdmin permite accesul doar contului cu rolul admin.
 func (app *App) requireAdmin() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := currentUser(c)

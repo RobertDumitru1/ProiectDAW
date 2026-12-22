@@ -14,14 +14,13 @@ import (
 )
 
 const (
-	maxAvatarBytes = 2 * 1024 * 1024 // 2 MB
+	maxAvatarBytes  = 2 * 1024 * 1024
 	avatarURLPrefix = "/api/avatars/"
 )
 
 func (app *App) handleUploadAvatar(c *gin.Context) {
 	user := currentUser(c)
 
-	// Limităm dimensiunea întregului corp multipart ca să nu încărcăm fișiere uriașe în memorie.
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxAvatarBytes+256*1024)
 
 	fileHeader, err := c.FormFile("avatar")
@@ -61,7 +60,6 @@ func (app *App) handleUploadAvatar(c *gin.Context) {
 		return
 	}
 
-	// Verificăm tipul real din primii octeți ai conținutului, nu după numele trimis de browser.
 	contentType := http.DetectContentType(data)
 	ext, ok := avatarExtension(contentType)
 	if !ok {
@@ -96,7 +94,6 @@ func (app *App) handleUploadAvatar(c *gin.Context) {
 		return
 	}
 
-	// Ștergem vechea fotografie de pe disc dacă exista.
 	if strings.HasPrefix(oldAvatarURL, avatarURLPrefix) {
 		oldName := filepath.Base(strings.TrimPrefix(oldAvatarURL, avatarURLPrefix))
 		if oldName != "" && oldName != "." && oldName != filename {

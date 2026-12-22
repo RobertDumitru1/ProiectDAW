@@ -10,7 +10,6 @@ import ConfirmButton from './ConfirmButton'
 
 const PREVIEW = 320
 
-// onChange(post) după like, onDelete() după ștergere. `full` arată tot textul.
 export default function PostCard({ post, onChange, onDelete, full }) {
   const { me } = useAuth()
   const navigate = useNavigate()
@@ -62,7 +61,6 @@ export default function PostCard({ post, onChange, onDelete, full }) {
           <mark className={`kind kind-${post.kind}`}>{KINDS[post.kind]}</mark>
           <span>{post.subject}</span>
         </p>
-        {/* React afișează textul ca text, niciodată ca HTML, deci un script publicat nu se execută. */}
         <div className="post-content">
           {isLong ? preview(post.content, PREVIEW) : post.content}
         </div>

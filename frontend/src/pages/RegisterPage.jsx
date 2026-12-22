@@ -15,7 +15,6 @@ export default function RegisterPage() {
     const email = values.email.trim()
     await register(email, values.password)
     await login(email, values.password)
-    // HomePage vede că profilul nu este completat și deschide formularul.
   }
   const explain = (error) =>
     error.status === 409 ? { email: 'Există deja un cont cu acest email.' } : null

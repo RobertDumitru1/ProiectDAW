@@ -1,11 +1,8 @@
-// Regulile din cerință, verificate pe backendul simulat.
-// Aceleași scenarii sunt un bun punct de plecare pentru testele httptest din Go.
-
 import { beforeEach, describe, expect, test } from 'vitest'
 import { handle, resetMock } from '../src/mock/server'
 
-const ANA = 2, MIHAI = 3, STEFAN = 4, RADU = 8 // Mihai are profil privat
-const GROUP = 201 // moderat de Ana; Radu are cerere în așteptare
+const ANA = 2, MIHAI = 3, STEFAN = 4, RADU = 8
+const GROUP = 201
 
 const login = (name) => handle('POST', '/login', { email: `${name}@demo.ro`, password: 'parola123' })
 const status = async (...request) => (await handle(...request)).status

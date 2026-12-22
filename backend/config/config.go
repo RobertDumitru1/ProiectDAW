@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// Config păstrează toate setările aplicației citite din variabilele de mediu.
 type Config struct {
 	Port            string
 	DBPath          string
@@ -17,7 +16,6 @@ type Config struct {
 	AdminPassword   string
 }
 
-// Load citește variabilele de mediu și pune valori implicite acolo unde lipsesc.
 func Load() Config {
 	hours := 2
 	if raw := strings.TrimSpace(os.Getenv("SESSION_HOURS")); raw != "" {

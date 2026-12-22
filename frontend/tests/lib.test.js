@@ -21,7 +21,7 @@ describe('validateProfile', () => {
 
 describe('validateRegister', () => {
   test('numără octeți, nu caractere', () => {
-    const password = 'ă'.repeat(40) // 40 de caractere, 80 de octeți
+    const password = 'ă'.repeat(40)
     expect(validateRegister({ email: 'a@b.ro', password, confirm: password })).toHaveProperty('password')
   })
   test('compară parolele', () => {

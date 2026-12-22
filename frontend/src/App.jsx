@@ -26,7 +26,6 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            {/* Oricine, inclusiv vizitatorii */}
             <Route index element={<HomePage />} />
             <Route path="cautare" element={<SearchPage />} />
             <Route path="studenti/:id" element={<ProfilePage />} />
@@ -37,14 +36,12 @@ export default function App() {
               <Route path="inregistrare" element={<RegisterPage />} />
             </Route>
 
-            {/* Cu autentificare */}
             <Route element={<UserOnly />}>
               <Route path="profil/editare" element={<ProfileFormPage />} />
               <Route path="grupuri" element={<GroupsPage />} />
               <Route path="grupuri/:id" element={<GroupPage />} />
             </Route>
 
-            {/* Cu autentificare și profil completat */}
             <Route element={<MemberOnly />}>
               <Route path="postari/noua" element={<PostFormPage />} />
               <Route path="postari/:id/editare" element={<PostFormPage />} />
