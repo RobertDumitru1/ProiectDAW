@@ -23,6 +23,7 @@ func (app *App) Router() *gin.Engine {
 
 	api := router.Group("/api")
 	api.GET("/health", app.handleHealth)
+	api.GET("/avatars/:filename", app.handleServeAvatar)
 
 	// Etapa 3: conturi și sesiuni
 	api.POST("/register", app.handleRegister)
@@ -33,6 +34,10 @@ func (app *App) Router() *gin.Engine {
 	{
 		auth.POST("/logout", app.handleLogout)
 		auth.GET("/me", app.handleGetMe)
+
+		// Etapa 4: profil și fotografie
+		auth.PUT("/me/profile", app.handleUpdateProfile)
+		auth.PUT("/me/avatar", app.handleUploadAvatar)
 	}
 
 	return router
