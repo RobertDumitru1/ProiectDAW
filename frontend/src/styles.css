@@ -196,6 +196,8 @@ input::placeholder { color: #6d7890; }
 input[type='radio'] { width: 19px; height: 19px; margin: 0; accent-color: var(--cover); }
 
 .search { display: flex; gap: 10px; max-width: 560px; }
+.search-filters { display: grid; gap: 14px; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
 .choices { gap: 12px; }
 .choice { display: flex; gap: 12px; padding: 2px 0; font-weight: 400; cursor: pointer; }
 .choice input { flex: none; margin-top: 3px; }

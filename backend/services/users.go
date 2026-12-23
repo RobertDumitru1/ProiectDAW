@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -180,13 +181,33 @@ func (svc *Services) UpdateProfile(userID int64, input models.ProfileInput) (mod
 	return svc.BuildMe(updated)
 }
 
-func (svc *Services) SearchUsers(viewer *models.User, rawQuery string, page, limit int) ([]models.UserProfile, int, error) {
-	q := textutil.Normalize(rawQuery)
-	if q == "" {
-		return nil, 0, models.Invalid("scrie un nume")
+func (svc *Services) SearchUsers(viewer *models.User, input models.UserSearchInput) ([]models.UserProfile, int, error) {
+	q := textutil.Normalize(input.Query)
+	faculty := textutil.Normalize(input.Faculty)
+
+	studyYear := 0
+	rawYear := strings.TrimSpace(input.StudyYear)
+	if rawYear != "" {
+		parsed, err := strconv.Atoi(rawYear)
+		if err != nil || parsed < 1 || parsed > 6 {
+			return nil, 0, models.Invalid("anul de studiu trebuie să fie între 1 și 6")
+		}
+		studyYear = parsed
 	}
 
-	matched, total, err := svc.Repo.SearchCompleteUsers(q, page, limit)
+	if q == "" && faculty == "" && studyYear == 0 {
+		return nil, 0, models.Invalid("scrie un nume sau alege un filtru")
+	}
+
+	matched, total, err := svc.Repo.SearchCompleteUsers(
+		viewer,
+		q,
+		faculty,
+		studyYear,
+		input.Page,
+		input.Limit,
+		input.Sort,
+	)
 	if err != nil {
 		return nil, 0, err
 	}

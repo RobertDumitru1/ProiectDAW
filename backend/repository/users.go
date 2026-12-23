@@ -251,19 +251,54 @@ func (r *Repository) GetUserGroups(userID int64) ([]models.GroupBrief, error) {
 	return groups, nil
 }
 
-func (r *Repository) SearchCompleteUsers(normalizedQuery string, page, limit int) ([]models.User, int, error) {
-	pattern := "%" + escapeLike(normalizedQuery) + "%"
-	base := r.DB.Model(&models.User{}).
-		Where("profile_complete = 1 AND name_search LIKE ? ESCAPE '\\'", pattern)
+func (r *Repository) SearchCompleteUsers(
+	viewer *models.User,
+	normalizedQuery string,
+	normalizedFaculty string,
+	studyYear int,
+	page int,
+	limit int,
+	sortBy string,
+) ([]models.User, int, error) {
+	base := r.DB.Model(&models.User{}).Where("profile_complete = 1")
+
+	if normalizedQuery != "" {
+		pattern := "%" + escapeLike(normalizedQuery) + "%"
+		base = base.Where("name_search LIKE ? ESCAPE '\\'", pattern)
+	}
+
+	if normalizedFaculty != "" || studyYear > 0 {
+		if viewer == nil {
+			base = base.Where("visibility = 'public'")
+		} else if viewer.Role != "admin" {
+			base = base.Where(
+				"(visibility = 'public' OR id = ? OR EXISTS (SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = users.id AND status = 'accepted'))",
+				viewer.ID, viewer.ID,
+			)
+		}
+
+		if normalizedFaculty != "" {
+			facPattern := "%" + escapeLike(normalizedFaculty) + "%"
+			base = base.Where("faculty_search LIKE ? ESCAPE '\\'", facPattern)
+		}
+		if studyYear > 0 {
+			base = base.Where("study_year = ?", studyYear)
+		}
+	}
 
 	var total int64
 	if err := base.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
+	orderClause := "name_search ASC, id ASC"
+	if sortBy == "newest" {
+		orderClause = "created_at DESC, id DESC"
+	}
+
 	var users []models.User
 	offset := (page - 1) * limit
-	err := base.Order("name_search ASC, id ASC").
+	err := base.Order(orderClause).
 		Limit(limit).
 		Offset(offset).
 		Find(&users).Error

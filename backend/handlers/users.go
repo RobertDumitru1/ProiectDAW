@@ -36,12 +36,19 @@ func (app *App) handleUpdateProfile(c *gin.Context) {
 }
 
 func (app *App) handleSearchUsers(c *gin.Context) {
-	page, ok := parsePage(c)
+	listParams, ok := parseListParams(c, []string{"name", "newest"})
 	if !ok {
 		return
 	}
 
-	items, total, err := app.Services.SearchUsers(currentUser(c), c.Query("q"), page, pageSize)
+	searchInput := models.UserSearchInput{
+		Query:      c.Query("q"),
+		Faculty:    c.Query("faculty"),
+		StudyYear:  c.Query("study_year"),
+		ListParams: listParams,
+	}
+
+	items, total, err := app.Services.SearchUsers(currentUser(c), searchInput)
 	if errors.Is(err, models.ErrInvalid) {
 		writeError(c, http.StatusBadRequest, err.Error())
 		return
@@ -53,8 +60,8 @@ func (app *App) handleSearchUsers(c *gin.Context) {
 
 	c.JSON(http.StatusOK, models.PageResponse{
 		Items: items,
-		Page:  page,
-		Limit: pageSize,
+		Page:  listParams.Page,
+		Limit: listParams.Limit,
 		Total: total,
 	})
 }

@@ -51,10 +51,12 @@ const normalize = (text) =>
 function paginate(items, params) {
   const page = Number(params.get('page') ?? 1)
   if (!Number.isInteger(page) || page < 1) fail(400, 'pagină invalidă')
+  const limit = Number(params.get('limit') ?? LIMIT)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) fail(400, 'limită invalidă')
   return {
-    items: items.slice((page - 1) * LIMIT, page * LIMIT),
+    items: items.slice((page - 1) * limit, page * limit),
     page,
-    limit: LIMIT,
+    limit,
     total: items.length,
   }
 }
@@ -230,10 +232,35 @@ on('PUT', '/me/avatar', 'user', async ({ me, body }) => {
 
 on('GET', '/users', 'public', ({ me, params }) => {
   const q = normalize(params.get('q') ?? '')
-  if (!q) fail(400, 'scrie un nume')
+  const faculty = normalize(params.get('faculty') ?? '')
+  const rawYear = (params.get('study_year') ?? '').trim()
+  let studyYear = 0
+  if (rawYear !== '') {
+    studyYear = Number(rawYear)
+    if (!Number.isInteger(studyYear) || studyYear < 1 || studyYear > 6) {
+      fail(400, 'anul de studiu trebuie să fie între 1 și 6')
+    }
+  }
+  const sort = params.get('sort') || 'name'
+  if (!['name', 'newest'].includes(sort)) fail(400, 'criteriu de sortare invalid')
+  if (!q && !faculty && !studyYear) fail(400, 'scrie un nume sau alege un filtru')
+
   const found = db.users
-    .filter((u) => isComplete(u) && normalize(u.full_name).includes(q))
-    .sort((a, b) => a.full_name.localeCompare(b.full_name, 'ro'))
+    .filter((u) => {
+      if (!isComplete(u)) return false
+      if (q && !normalize(u.full_name).includes(q)) return false
+      if (faculty || studyYear) {
+        if (!canView(me, u)) return false
+        if (faculty && !normalize(u.faculty).includes(faculty)) return false
+        if (studyYear && u.study_year !== studyYear) return false
+      }
+      return true
+    })
+    .sort((a, b) =>
+      sort === 'newest'
+        ? byNewest(a, b)
+        : normalize(a.full_name).localeCompare(normalize(b.full_name)) || a.id - b.id,
+    )
   const page = paginate(found, params)
   return [200, { ...page, items: page.items.map((u) => showUser(me, u)) }]
 })

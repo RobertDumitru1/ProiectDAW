@@ -85,9 +85,9 @@ Acces: **profil** înseamnă autentificat și cu profilul completat.
 | `POST /login` | oricine | `email`, `password` | 200 Me și cookie; 401 |
 | `POST /logout` | autentificat | | 204 |
 | `GET /me` | autentificat | | 200 Me; 401 |
-| `PUT /me/profile` | autentificat | `full_name`, `bio`, `faculty`, `study_year` (număr), `visibility` | 200 Me; 400 |
+| `PUT /me/profile` | autentificat | `email`, `full_name`, `bio`, `faculty`, `study_year` (număr), `visibility` | 200 Me; 400; 409 email folosit |
 | `PUT /me/avatar` | autentificat | multipart, câmpul `avatar` | 200 Me; 413; 415 |
-| `GET /users?q=&page=` | oricine | | 200 listă de User; 400 fără `q` |
+| `GET /users?q=&faculty=&study_year=&sort=&page=&limit=` | oricine | `sort`: `name` sau `newest` | 200 listă de User; 400 fără criteriu |
 | `GET /users/:id` | oricine | | 200 User; 404 |
 | `GET /users/:id/posts?page=` | oricine | | 200 listă de Post; 403 profil privat |
 | `POST /users/:id/follow` | profil | | 201 `{"status": "accepted"}` sau `"pending"`; 409 |

@@ -296,6 +296,91 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 	}
 }
 
+func TestUserSearchFiltersSortAndPrivacy(t *testing.T) {
+	env := newTestEnv(t)
+
+	anaID, _ := env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Matematică și Informatică", 3, "public")
+	mihaiID, _ := env.registerAndComplete("mihai@demo.ro", "Mihai Ionescu", "Matematică și Informatică", 3, "private")
+	vladID, vladCookie := env.registerAndComplete("vlad@demo.ro", "Vlad Țurcanu", "Automatică și Calculatoare", 1, "public")
+	_, strangerCookie := env.registerAndComplete("radu@demo.ro", "Radu Stancu", "Litere", 2, "public")
+
+	_, _ = anaID, vladID
+
+	now := time.Now().Unix()
+	err := env.app.Services.Repo.DB.Exec(
+		`INSERT INTO follows (follower_id, followed_id, status, created_at) VALUES (?, ?, 'accepted', ?)`,
+		vladID, mihaiID, now,
+	).Error
+	if err != nil {
+		t.Fatalf("inserare follow: %v", err)
+	}
+
+	type searchResp struct {
+		Items []map[string]any `json:"items"`
+		Page  int              `json:"page"`
+		Limit int              `json:"limit"`
+		Total int              `json:"total"`
+	}
+
+	visitorFac := env.requestJSON(http.MethodGet, "/api/users?faculty=matematica", nil, nil)
+	if visitorFac.Code != http.StatusOK {
+		t.Fatalf("asteptam 200 la filtru facultate pentru vizitator, am primit %d", visitorFac.Code)
+	}
+	var visData searchResp
+	_ = json.Unmarshal(visitorFac.Body.Bytes(), &visData)
+	if visData.Total != 1 || len(visData.Items) != 1 || visData.Items[0]["full_name"] != "Ana Popescu" {
+		t.Fatalf("filtrul pe facultate nu trebuie sa dea de gol profilul privat vizitatorului: %+v", visData)
+	}
+
+	strangerFac := env.requestJSON(http.MethodGet, "/api/users?faculty=matematica&study_year=3", nil, strangerCookie)
+	var strData searchResp
+	_ = json.Unmarshal(strangerFac.Body.Bytes(), &strData)
+	if strData.Total != 1 || len(strData.Items) != 1 {
+		t.Fatalf("filtrul pe facultate/an nu trebuie sa dea de gol profilul privat altui student: %+v", strData)
+	}
+
+	followerFac := env.requestJSON(http.MethodGet, "/api/users?faculty=matematica&study_year=3", nil, vladCookie)
+	var folData searchResp
+	_ = json.Unmarshal(followerFac.Body.Bytes(), &folData)
+	if folData.Total != 2 || len(folData.Items) != 2 {
+		t.Fatalf("urmaritorul acceptat trebuie sa vada si profilul privat la filtrare, am primit total=%d", folData.Total)
+	}
+
+	err = env.app.Services.Repo.DB.Exec(`UPDATE users SET created_at = ? WHERE id = ?`, now-500, anaID).Error
+	if err != nil {
+		t.Fatalf("update created_at ana: %v", err)
+	}
+	err = env.app.Services.Repo.DB.Exec(`UPDATE users SET created_at = ? WHERE id = ?`, now+500, vladID).Error
+	if err != nil {
+		t.Fatalf("update created_at vlad: %v", err)
+	}
+
+	newestRes := env.requestJSON(http.MethodGet, "/api/users?q=a&sort=newest&limit=2", nil, nil)
+	if newestRes.Code != http.StatusOK {
+		t.Fatalf("asteptam 200 la sort=newest, am primit %d", newestRes.Code)
+	}
+	var newestData searchResp
+	_ = json.Unmarshal(newestRes.Body.Bytes(), &newestData)
+	if newestData.Limit != 2 || len(newestData.Items) == 0 || newestData.Items[0]["full_name"] != "Vlad Țurcanu" {
+		t.Fatalf("sort=newest nu a pus pe Vlad primul: %+v", newestData)
+	}
+
+	badSort := env.requestJSON(http.MethodGet, "/api/users?q=ana&sort=invalid", nil, nil)
+	if badSort.Code != http.StatusBadRequest {
+		t.Fatalf("asteptam 400 la sort invalid, am primit %d", badSort.Code)
+	}
+
+	badLimit := env.requestJSON(http.MethodGet, "/api/users?q=ana&limit=99", nil, nil)
+	if badLimit.Code != http.StatusBadRequest {
+		t.Fatalf("asteptam 400 la limit > 50, am primit %d", badLimit.Code)
+	}
+
+	badYear := env.requestJSON(http.MethodGet, "/api/users?study_year=9", nil, nil)
+	if badYear.Code != http.StatusBadRequest {
+		t.Fatalf("asteptam 400 la study_year=9, am primit %d", badYear.Code)
+	}
+}
+
 func TestVisibilityTable(t *testing.T) {
 	env := newTestEnv(t)
 

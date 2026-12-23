@@ -1,6 +1,8 @@
 import { query, request } from './client'
 
-export const searchUsers = (q, page) => request('GET', '/users' + query({ q, page }))
+export const searchUsers = (params, page) =>
+  request('GET', '/users' + query(typeof params === 'object' ? params : { q: params, page }))
+
 export const getUser = (id) => request('GET', `/users/${id}`)
 export const getUserPosts = (id, page) => request('GET', `/users/${id}/posts` + query({ page }))
 
