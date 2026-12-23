@@ -12,11 +12,9 @@ func (app *App) Router() *gin.Engine {
 	router.Use(jsonRecovery())
 	router.HandleMethodNotAllowed = true
 
-	router.NoRoute(func(c *gin.Context) {
-		writeError(c, http.StatusNotFound, "rută inexistentă")
-	})
+	router.NoRoute(app.handleNoRoute)
 	router.NoMethod(func(c *gin.Context) {
-		writeError(c, http.StatusMethodNotAllowed, "metodă HTTP nepermisă")
+		writeError(c, http.StatusMethodNotAllowed, "metoda HTTP nepermisa")
 	})
 
 	api := router.Group("/api")
@@ -44,6 +42,8 @@ func (app *App) Router() *gin.Engine {
 
 	app.registerFollowRoutes(api)
 	app.registerPostRoutes(api)
+	app.registerGroupRoutes(api)
+	app.registerAdminRoutes(api)
 
 	return router
 }
@@ -54,6 +54,6 @@ func (app *App) handleHealth(c *gin.Context) {
 
 func jsonRecovery() gin.HandlerFunc {
 	return gin.CustomRecovery(func(c *gin.Context, _ any) {
-		writeError(c, http.StatusInternalServerError, "eroare internă")
+		writeError(c, http.StatusInternalServerError, "eroare interna")
 	})
 }

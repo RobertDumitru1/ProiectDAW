@@ -65,7 +65,7 @@ func TestRegisterLoginMeAndLogout(t *testing.T) {
 		t.Fatalf("asteptam 409 la email duplicat, am primit %d", dupRes.Code)
 	}
 
-	longPass := strings.Repeat("ă", 40)
+	longPass := strings.Repeat("\u0103", 40)
 	longRes := env.requestJSON(http.MethodPost, "/api/register", map[string]string{
 		"email":    "altul@student.ro",
 		"password": longPass,

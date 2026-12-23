@@ -16,7 +16,7 @@ const (
 
 func (svc *Services) UploadAvatar(user *models.User, data []byte) (models.Me, error) {
 	if len(data) == 0 {
-		return models.Me{}, models.Invalid("fotografia este goală")
+		return models.Me{}, models.Invalid("fotografia este goala")
 	}
 	if len(data) > MaxAvatarBytes {
 		return models.Me{}, models.ErrTooLarge
@@ -43,7 +43,6 @@ func (svc *Services) UploadAvatar(user *models.User, data []byte) (models.Me, er
 		return models.Me{}, err
 	}
 
-	oldAvatarURL := user.AvatarURL
 	newAvatarURL := avatarURLPrefix + filename
 
 	updatedUser, err := svc.Repo.UpdateAvatar(user.ID, newAvatarURL)
@@ -52,14 +51,19 @@ func (svc *Services) UploadAvatar(user *models.User, data []byte) (models.Me, er
 		return models.Me{}, err
 	}
 
-	if strings.HasPrefix(oldAvatarURL, avatarURLPrefix) {
-		oldName := filepath.Base(strings.TrimPrefix(oldAvatarURL, avatarURLPrefix))
-		if oldName != "" && oldName != "." && oldName != filename {
-			_ = os.Remove(filepath.Join(svc.UploadDir, oldName))
-		}
-	}
+	svc.removeAvatarFile(user.AvatarURL)
 
 	return svc.BuildMe(updatedUser)
+}
+
+func (svc *Services) removeAvatarFile(avatarURL string) {
+	name, found := strings.CutPrefix(avatarURL, avatarURLPrefix)
+	if !found {
+		return
+	}
+	if fullPath, err := svc.ResolveAvatarPath(name); err == nil {
+		_ = os.Remove(fullPath)
+	}
 }
 
 func (svc *Services) ResolveAvatarPath(name string) (string, error) {

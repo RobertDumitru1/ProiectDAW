@@ -39,14 +39,14 @@ func (app *App) requireAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := c.Cookie(sessionCookieName)
 		if err != nil || token == "" {
-			writeError(c, http.StatusUnauthorized, "autentificare necesară")
+			writeError(c, http.StatusUnauthorized, "autentificare necesara")
 			c.Abort()
 			return
 		}
 
 		user, err := app.Services.GetUserBySession(token)
 		if err != nil || user == nil {
-			writeError(c, http.StatusUnauthorized, "autentificare necesară")
+			writeError(c, http.StatusUnauthorized, "autentificare necesara")
 			c.Abort()
 			return
 		}
@@ -60,12 +60,12 @@ func (app *App) requireCompleteProfile() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := currentUser(c)
 		if user == nil {
-			writeError(c, http.StatusUnauthorized, "autentificare necesară")
+			writeError(c, http.StatusUnauthorized, "autentificare necesara")
 			c.Abort()
 			return
 		}
 		if !user.ProfileComplete {
-			writeError(c, http.StatusForbidden, "completează-ți mai întâi profilul")
+			writeError(c, http.StatusForbidden, "completeaza-ti mai intai profilul")
 			c.Abort()
 			return
 		}
@@ -77,7 +77,7 @@ func (app *App) requireAdmin() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := currentUser(c)
 		if user == nil {
-			writeError(c, http.StatusUnauthorized, "autentificare necesară")
+			writeError(c, http.StatusUnauthorized, "autentificare necesara")
 			c.Abort()
 			return
 		}

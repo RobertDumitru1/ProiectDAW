@@ -21,7 +21,7 @@ func (svc *Services) Register(input models.AuthInput) (models.Me, error) {
 
 	passwordBytes := len(input.Password)
 	if passwordBytes < 8 || passwordBytes > 72 {
-		return models.Me{}, models.Invalid("parola trebuie să aibă între 8 și 72 de octeți")
+		return models.Me{}, models.Invalid("parola trebuie sa aiba intre 8 si 72 de octeti")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
@@ -40,7 +40,7 @@ func (svc *Services) Register(input models.AuthInput) (models.Me, error) {
 func (svc *Services) Login(input models.AuthInput) (models.Me, string, error) {
 	email := strings.ToLower(strings.TrimSpace(input.Email))
 	if email == "" || input.Password == "" {
-		return models.Me{}, "", models.Invalid("emailul și parola sunt obligatorii")
+		return models.Me{}, "", models.Invalid("emailul si parola sunt obligatorii")
 	}
 
 	user, err := svc.Repo.GetUserByEmail(email)

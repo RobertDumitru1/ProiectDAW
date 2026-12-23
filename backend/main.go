@@ -26,13 +26,13 @@ func main() {
 		if err := svc.EnsureAdmin(cfg.AdminEmail, cfg.AdminPassword); err != nil {
 			log.Fatalf("eroare la crearea contului de administrator: %v", err)
 		}
-		log.Printf("Contul de administrator (%s) este pregătit.", cfg.AdminEmail)
+		log.Printf("Contul de administrator (%s) este pregatit.", cfg.AdminEmail)
 	}
 
 	app := handlers.NewApp(cfg, svc)
 	router := app.Router()
 
-	log.Printf("Serverul StudyHub pornește pe http://localhost:%s", cfg.Port)
+	log.Printf("Serverul StudyHub porneste pe http://localhost:%s", cfg.Port)
 	if err := router.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("eroare la pornirea serverului: %v", err)
 	}

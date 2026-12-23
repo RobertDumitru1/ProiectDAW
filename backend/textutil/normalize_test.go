@@ -7,17 +7,17 @@ func TestNormalize(t *testing.T) {
 		input string
 		want  string
 	}{
-		{"Ștefan Munteanu", "stefan munteanu"},
-		{"Ştefania Ţurcanu", "stefania turcanu"},
-		{"  Ioana   Rădulescu  ", "ioana radulescu"},
-		{"CĂUTARE ÎNĂLȚIME", "cautare inaltime"},
+		{"\u0218tefan Munteanu", "stefan munteanu"},
+		{"\u015etefania \u0162urcanu", "stefania turcanu"},
+		{"  Ioana   R\u0103dulescu  ", "ioana radulescu"},
+		{"C\u0102UTARE \u00ceN\u0102L\u021aIME", "cautare inaltime"},
 		{"   ", ""},
 	}
 
 	for _, tc := range cases {
 		got := Normalize(tc.input)
 		if got != tc.want {
-			t.Errorf("Normalize(%q) = %q, așteptam %q", tc.input, got, tc.want)
+			t.Errorf("Normalize(%q) = %q, asteptam %q", tc.input, got, tc.want)
 		}
 	}
 }

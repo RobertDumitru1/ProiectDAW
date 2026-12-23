@@ -24,7 +24,7 @@ func (app *App) handleUpdateProfile(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, models.ErrDuplicate) {
-		writeError(c, http.StatusConflict, "există deja un cont cu acest email")
+		writeError(c, http.StatusConflict, "exista deja un cont cu acest email")
 		return
 	}
 	if err != nil {
@@ -74,7 +74,7 @@ func (app *App) handleGetUser(c *gin.Context) {
 
 	profile, err := app.Services.GetVisibleUser(currentUser(c), id)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "studentul nu există")
+		writeError(c, http.StatusNotFound, "studentul nu exista")
 		return
 	}
 	if err != nil {

@@ -20,8 +20,8 @@ func writeError(c *gin.Context, status int, message string) {
 }
 
 func internalError(c *gin.Context, err error) {
-	log.Printf("eroare internă: %v", err)
-	writeError(c, http.StatusInternalServerError, "eroare internă")
+	log.Printf("eroare interna: %v", err)
+	writeError(c, http.StatusInternalServerError, "eroare interna")
 }
 
 func parseID(c *gin.Context, param string) (int64, bool) {
@@ -38,7 +38,7 @@ func parsePage(c *gin.Context) (int, bool) {
 	raw := c.DefaultQuery("page", "1")
 	page, err := strconv.Atoi(raw)
 	if err != nil || page < 1 {
-		writeError(c, http.StatusBadRequest, "pagină invalidă")
+		writeError(c, http.StatusBadRequest, "pagina invalida")
 		return 0, false
 	}
 	return page, true
@@ -53,7 +53,7 @@ func parseListParams(c *gin.Context, allowedSorts []string) (models.ListParams, 
 	rawLimit := c.DefaultQuery("limit", strconv.Itoa(pageSize))
 	limit, err := strconv.Atoi(rawLimit)
 	if err != nil || limit < 1 || limit > maxLimit {
-		writeError(c, http.StatusBadRequest, "limită invalidă")
+		writeError(c, http.StatusBadRequest, "limita invalida")
 		return models.ListParams{}, false
 	}
 

@@ -114,8 +114,8 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 	for _, badYear := range []int{0, 7, -1} {
 		res := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
 			"full_name":  "Ana Popescu",
-			"bio":        "Studentă la informatică",
-			"faculty":    "Matematică și Informatică",
+			"bio":        "Studenta la informatica",
+			"faculty":    "Matematica si Informatica",
 			"study_year": badYear,
 			"visibility": "public",
 		}, cookie)
@@ -252,9 +252,9 @@ func TestProfileEmailEditing(t *testing.T) {
 func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 	env := newTestEnv(t)
 
-	env.registerAndComplete("stefan@demo.ro", "Ștefan Munteanu", "Automatică și Calculatoare", 3, "public")
-	env.registerAndComplete("stefania@demo.ro", "Ștefania Dobre", "Matematică și Informatică", 1, "private")
-	env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Cibernetică", 2, "public")
+	env.registerAndComplete("stefan@demo.ro", "\u0218tefan Munteanu", "Automatic\u0103 \u0219i Calculatoare", 3, "public")
+	env.registerAndComplete("stefania@demo.ro", "\u0218tefania Dobre", "Matematic\u0103 \u0219i Informatic\u0103", 1, "private")
+	env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Cibernetic\u0103", 2, "public")
 
 	env.requestJSON(http.MethodPost, "/api/register", map[string]string{
 		"email":    "stefan-incomplet@demo.ro",
@@ -299,9 +299,9 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 func TestUserSearchFiltersSortAndPrivacy(t *testing.T) {
 	env := newTestEnv(t)
 
-	anaID, _ := env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Matematică și Informatică", 3, "public")
-	mihaiID, _ := env.registerAndComplete("mihai@demo.ro", "Mihai Ionescu", "Matematică și Informatică", 3, "private")
-	vladID, vladCookie := env.registerAndComplete("vlad@demo.ro", "Vlad Țurcanu", "Automatică și Calculatoare", 1, "public")
+	anaID, _ := env.registerAndComplete("ana@demo.ro", "Ana Popescu", "Matematic\u0103 \u0219i Informatic\u0103", 3, "public")
+	mihaiID, _ := env.registerAndComplete("mihai@demo.ro", "Mihai Ionescu", "Matematic\u0103 \u0219i Informatic\u0103", 3, "private")
+	vladID, vladCookie := env.registerAndComplete("vlad@demo.ro", "Vlad \u021aurcanu", "Automatic\u0103 \u0219i Calculatoare", 1, "public")
 	_, strangerCookie := env.registerAndComplete("radu@demo.ro", "Radu Stancu", "Litere", 2, "public")
 
 	_, _ = anaID, vladID
@@ -361,7 +361,7 @@ func TestUserSearchFiltersSortAndPrivacy(t *testing.T) {
 	}
 	var newestData searchResp
 	_ = json.Unmarshal(newestRes.Body.Bytes(), &newestData)
-	if newestData.Limit != 2 || len(newestData.Items) == 0 || newestData.Items[0]["full_name"] != "Vlad Țurcanu" {
+	if newestData.Limit != 2 || len(newestData.Items) == 0 || newestData.Items[0]["full_name"] != "Vlad \u021aurcanu" {
 		t.Fatalf("sort=newest nu a pus pe Vlad primul: %+v", newestData)
 	}
 
@@ -385,20 +385,20 @@ func TestVisibilityTable(t *testing.T) {
 	env := newTestEnv(t)
 
 	pubID, pubOwnerCookie := env.registerAndComplete(
-		"public@demo.ro", "Ana Publică", "Matematică și Informatică", 3, "public",
+		"public@demo.ro", "Ana Publica", "Matematica si Informatica", 3, "public",
 	)
 	privID, privOwnerCookie := env.registerAndComplete(
-		"privat@demo.ro", "Mihai Privat", "Automatică și Calculatoare", 4, "private",
+		"privat@demo.ro", "Mihai Privat", "Automatica si Calculatoare", 4, "private",
 	)
 
 	_, strangerCookie := env.registerAndComplete(
-		"strain@demo.ro", "Radu Străin", "Litere", 1, "public",
+		"strain@demo.ro", "Radu Strain", "Litere", 1, "public",
 	)
 	pendingID, pendingCookie := env.registerAndComplete(
-		"pending@demo.ro", "Ioana În Așteptare", "Fizică", 2, "public",
+		"pending@demo.ro", "Ioana In Asteptare", "Fizica", 2, "public",
 	)
 	acceptedID, acceptedCookie := env.registerAndComplete(
-		"accepted@demo.ro", "Vlad Urmăritor", "Chimie", 5, "public",
+		"accepted@demo.ro", "Vlad Urmaritor", "Chimie", 5, "public",
 	)
 
 	if err := env.app.Services.EnsureAdmin("admin@demo.ro", "admin12345"); err != nil {

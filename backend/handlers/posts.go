@@ -67,11 +67,11 @@ func (app *App) handleGetPost(c *gin.Context) {
 
 	post, err := app.Services.GetPost(currentUser(c), postID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "postarea nu există")
+		writeError(c, http.StatusNotFound, "postarea nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusForbidden, "postarea aparține unui profil privat")
+		writeError(c, http.StatusForbidden, "postarea apartine unui profil privat")
 		return
 	}
 	if err != nil {
@@ -96,11 +96,11 @@ func (app *App) handleUpdatePost(c *gin.Context) {
 
 	post, err := app.Services.UpdatePost(currentUser(c), postID, input)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "postarea nu există")
+		writeError(c, http.StatusNotFound, "postarea nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusForbidden, "poți modifica doar postările tale")
+		writeError(c, http.StatusForbidden, "poti modifica doar postarile tale")
 		return
 	}
 	if errors.Is(err, models.ErrInvalid) {
@@ -123,11 +123,11 @@ func (app *App) handleDeletePost(c *gin.Context) {
 
 	err := app.Services.DeletePost(currentUser(c), postID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "postarea nu există")
+		writeError(c, http.StatusNotFound, "postarea nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusForbidden, "poți șterge doar postările tale")
+		writeError(c, http.StatusForbidden, "poti sterge doar postarile tale")
 		return
 	}
 	if err != nil {
@@ -146,11 +146,11 @@ func (app *App) handleLikePost(c *gin.Context) {
 
 	err := app.Services.LikePost(currentUser(c), postID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "postarea nu există")
+		writeError(c, http.StatusNotFound, "postarea nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusForbidden, "postarea aparține unui profil privat")
+		writeError(c, http.StatusForbidden, "postarea apartine unui profil privat")
 		return
 	}
 	if err != nil {
@@ -169,11 +169,11 @@ func (app *App) handleUnlikePost(c *gin.Context) {
 
 	err := app.Services.UnlikePost(currentUser(c), postID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "postarea nu există")
+		writeError(c, http.StatusNotFound, "postarea nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusForbidden, "postarea aparține unui profil privat")
+		writeError(c, http.StatusForbidden, "postarea apartine unui profil privat")
 		return
 	}
 	if err != nil {
@@ -197,7 +197,7 @@ func (app *App) handleListUserPosts(c *gin.Context) {
 
 	items, total, err := app.Services.ListUserPosts(currentUser(c), userID, filterInput)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "studentul nu există")
+		writeError(c, http.StatusNotFound, "studentul nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
@@ -273,7 +273,7 @@ func (app *App) handleListSubjects(c *gin.Context) {
 	rawLimit := c.DefaultQuery("limit", "20")
 	limit, err := strconv.Atoi(rawLimit)
 	if err != nil || limit < 1 || limit > maxLimit {
-		writeError(c, http.StatusBadRequest, "limită invalidă")
+		writeError(c, http.StatusBadRequest, "limita invalida")
 		return
 	}
 

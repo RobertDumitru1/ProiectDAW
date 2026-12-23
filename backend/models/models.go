@@ -71,6 +71,33 @@ func (Like) TableName() string {
 	return "likes"
 }
 
+type GroupRow struct {
+	ID            int64  `gorm:"column:id;primaryKey;autoIncrement"`
+	ModeratorID   int64  `gorm:"column:moderator_id"`
+	Name          string `gorm:"column:name"`
+	NameSearch    string `gorm:"column:name_search"`
+	Subject       string `gorm:"column:subject"`
+	SubjectSearch string `gorm:"column:subject_search"`
+	Description   string `gorm:"column:description"`
+	CreatedAt     int64  `gorm:"column:created_at"`
+	UpdatedAt     int64  `gorm:"column:updated_at"`
+}
+
+func (GroupRow) TableName() string {
+	return "study_groups"
+}
+
+type GroupMember struct {
+	GroupID   int64  `gorm:"column:group_id;primaryKey"`
+	UserID    int64  `gorm:"column:user_id;primaryKey"`
+	Status    string `gorm:"column:status"`
+	CreatedAt int64  `gorm:"column:created_at"`
+}
+
+func (GroupMember) TableName() string {
+	return "group_members"
+}
+
 type UserBrief struct {
 	ID        int64  `json:"id"`
 	FullName  string `json:"full_name"`

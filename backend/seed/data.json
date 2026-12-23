@@ -1,0 +1,308 @@
+{
+  "users": [
+    {
+      "email": "ana@demo.ro",
+      "full_name": "Ana Popescu",
+      "bio": "Imi fac rezumate la tot si le impart cu cine are nevoie.",
+      "faculty": "Matematica si Informatica",
+      "study_year": 3,
+      "visibility": "public",
+      "age": 5011200,
+      "portrait": {
+        "background": "#ffe873",
+        "shirt": "#1d4fb8",
+        "skin": "#f0c5a0",
+        "hair": "#5b3420",
+        "long": true
+      }
+    },
+    {
+      "email": "mihai@demo.ro",
+      "full_name": "Mihai Ionescu",
+      "bio": "Pregatesc olimpiade studentesti la algoritmica.",
+      "faculty": "Matematica si Informatica",
+      "study_year": 4,
+      "visibility": "private",
+      "age": 4924800,
+      "portrait": {
+        "background": "#bfe3ff",
+        "shirt": "#d8334a",
+        "skin": "#e2b088",
+        "hair": "#20242e",
+        "long": false
+      }
+    },
+    {
+      "email": "stefan@demo.ro",
+      "full_name": "Stefan Munteanu",
+      "bio": "Sisteme de operare si retele. Intreaba-ma orice despre procese.",
+      "faculty": "Automatica si Calculatoare",
+      "study_year": 3,
+      "visibility": "public",
+      "age": 4838400,
+      "portrait": {
+        "background": "#c4f0b4",
+        "shirt": "#1a2138",
+        "skin": "#f3cfae",
+        "hair": "#a8672c",
+        "long": false
+      }
+    },
+    {
+      "email": "ioana@demo.ro",
+      "full_name": "Ioana Radulescu",
+      "bio": "Statistica aplicata, exemple cu numere, nu doar formule.",
+      "faculty": "Matematica si Informatica",
+      "study_year": 2,
+      "visibility": "public",
+      "age": 4752000,
+      "portrait": {
+        "background": "#ffc6dd",
+        "shirt": "#3f8f4f",
+        "skin": "#d9a37c",
+        "hair": "#2b1a14",
+        "long": true
+      }
+    },
+    {
+      "email": "vlad@demo.ro",
+      "full_name": "Vlad Turcanu",
+      "bio": "Baze de date si backend in Go.",
+      "faculty": "Cibernetica si Statistica",
+      "study_year": 3,
+      "visibility": "public",
+      "age": 4665600,
+      "portrait": {
+        "background": "#ffd9b0",
+        "shirt": "#5a4bb0",
+        "skin": "#edbf98",
+        "hair": "#3a2a20",
+        "long": false
+      }
+    },
+    {
+      "email": "stefania@demo.ro",
+      "full_name": "Stefania Dobre",
+      "bio": "Caut colegi pentru sesiunea de analiza.",
+      "faculty": "Matematica si Informatica",
+      "study_year": 1,
+      "visibility": "private",
+      "age": 4579200,
+      "portrait": {
+        "background": "#d9d2ff",
+        "shirt": "#d8334a",
+        "skin": "#f5d3b8",
+        "hair": "#b0522d",
+        "long": true
+      }
+    },
+    {
+      "email": "radu@demo.ro",
+      "full_name": "Radu Stancu",
+      "bio": "Invat mai bine cand explic altora.",
+      "faculty": "Automatica si Calculatoare",
+      "study_year": 2,
+      "visibility": "public",
+      "age": 4492800,
+      "portrait": {
+        "background": "#bff0ea",
+        "shirt": "#1d4fb8",
+        "skin": "#e8b993",
+        "hair": "#6b6f7a",
+        "long": false
+      }
+    }
+  ],
+  "follows": [
+    {
+      "from": "ana@demo.ro",
+      "to": "stefan@demo.ro",
+      "status": "accepted",
+      "age": 1728000
+    },
+    {
+      "from": "ana@demo.ro",
+      "to": "ioana@demo.ro",
+      "status": "accepted",
+      "age": 1555200
+    },
+    {
+      "from": "ana@demo.ro",
+      "to": "vlad@demo.ro",
+      "status": "accepted",
+      "age": 777600
+    },
+    {
+      "from": "stefan@demo.ro",
+      "to": "ana@demo.ro",
+      "status": "accepted",
+      "age": 1296000
+    },
+    {
+      "from": "ioana@demo.ro",
+      "to": "ana@demo.ro",
+      "status": "accepted",
+      "age": 1036800
+    },
+    {
+      "from": "radu@demo.ro",
+      "to": "stefan@demo.ro",
+      "status": "accepted",
+      "age": 864000
+    },
+    {
+      "from": "ioana@demo.ro",
+      "to": "mihai@demo.ro",
+      "status": "pending",
+      "age": 172800
+    },
+    {
+      "from": "radu@demo.ro",
+      "to": "mihai@demo.ro",
+      "status": "pending",
+      "age": 86400
+    },
+    {
+      "from": "mihai@demo.ro",
+      "to": "stefan@demo.ro",
+      "status": "accepted",
+      "age": 604800
+    }
+  ],
+  "posts": [
+    {
+      "author": "stefan@demo.ro",
+      "kind": "rezumat",
+      "subject": "Sisteme de operare",
+      "title": "Cele patru conditii pentru deadlock",
+      "content": "Un deadlock apare doar daca toate patru sunt adevarate in acelasi timp:\n\n1. Excludere mutuala: resursa este folosita de un singur proces.\n2. Hold and wait: procesul tine o resursa si asteapta alta.\n3. Fara preemptiune: resursa nu poate fi luata cu forta.\n4. Asteptare circulara: P1 asteapta dupa P2, P2 dupa P3, iar ultimul dupa P1.\n\nCa sa previi un deadlock, e suficient sa strici una dintre ele. Cel mai simplu este sa ceri resursele mereu in aceeasi ordine, ceea ce elimina asteptarea circulara.",
+      "age": 7200,
+      "likes": [
+        "ana@demo.ro",
+        "radu@demo.ro",
+        "mihai@demo.ro"
+      ]
+    },
+    {
+      "author": "ioana@demo.ro",
+      "kind": "exercitiu",
+      "subject": "Probabilitati si statistica",
+      "title": "Bayes: ce inseamna de fapt un test pozitiv",
+      "content": "O boala afecteaza 1% din populatie. Testul o depisteaza in 99% din cazuri, dar da rezultat pozitiv si la 5% dintre oamenii sanatosi. Care este probabilitatea ca o persoana cu test pozitiv sa fie bolnava?\n\nP(pozitiv) = 0,99 · 0,01 + 0,05 · 0,99 = 0,0099 + 0,0495 = 0,0594\n\nP(bolnav | pozitiv) = 0,0099 / 0,0594 ≈ 0,167\n\nDeci doar 16,7%. Boala este rara, asa ca majoritatea rezultatelor pozitive vin de la oameni sanatosi.",
+      "age": 21600,
+      "likes": [
+        "stefan@demo.ro",
+        "vlad@demo.ro"
+      ]
+    },
+    {
+      "author": "vlad@demo.ro",
+      "kind": "explicatie",
+      "subject": "Baze de date",
+      "title": "INNER JOIN sau LEFT JOIN?",
+      "content": "Intrebarea utila este: ce fac cu randurile fara pereche?\n\nINNER JOIN le elimina. Daca un student nu are nicio nota, dispare din rezultat.\nLEFT JOIN le pastreaza. Studentul apare, iar coloanele din tabela de note sunt NULL.\n\nGreseala clasica: pui o conditie pe tabela din dreapta in WHERE si LEFT JOIN se comporta ca un INNER JOIN, pentru ca NULL nu trece de conditie. Conditia trebuie mutata in ON.",
+      "age": 86400,
+      "likes": [
+        "radu@demo.ro"
+      ]
+    },
+    {
+      "author": "ana@demo.ro",
+      "kind": "exercitiu",
+      "subject": "Analiza matematica",
+      "title": "Integrare prin parti: ∫ x·eˣ dx",
+      "content": "Alegem u = x si dv = eˣ dx, deci du = dx si v = eˣ.\n\n∫ x·eˣ dx = x·eˣ − ∫ eˣ dx = x·eˣ − eˣ + C = (x − 1)·eˣ + C\n\nVerificare prin derivare: eˣ + (x − 1)·eˣ = x·eˣ.\n\nRegula de alegere: u trebuie sa devina mai simplu prin derivare. Aici x devine 1.",
+      "age": 104400,
+      "likes": [
+        "ioana@demo.ro",
+        "stefan@demo.ro"
+      ]
+    },
+    {
+      "author": "stefan@demo.ro",
+      "kind": "explicatie",
+      "subject": "Sisteme de operare",
+      "title": "De ce sunt goroutinele mai ieftine decat thread-urile",
+      "content": "Un thread al sistemului de operare are o stiva mare si trece prin kernel la fiecare schimbare de context. O goroutina porneste cu o stiva de cativa KB, care creste la nevoie, iar planificarea o face runtime-ul Go, fara apel de sistem.\n\nDe aceea serverul net/http isi permite sa porneasca o goroutina pentru fiecare cerere.",
+      "age": 259200,
+      "likes": []
+    },
+    {
+      "author": "mihai@demo.ro",
+      "kind": "rezumat",
+      "subject": "Algoritmi si structuri de date",
+      "title": "Cand folosesti Dijkstra, BFS sau Bellman-Ford",
+      "content": "BFS: toate muchiile au acelasi cost. O(V + E).\n\nDijkstra: costuri diferite, dar nenegative. O((V + E) log V) cu heap binar.\n\nBellman-Ford: pot exista costuri negative. O(V · E). Detecteaza si ciclurile de cost negativ.\n\nDaca graful este aciclic, nu ai nevoie de niciunul: sortare topologica si o singura trecere, O(V + E).",
+      "age": 345600,
+      "likes": []
+    },
+    {
+      "author": "ana@demo.ro",
+      "kind": "rezumat",
+      "subject": "Dezvoltarea aplicatiilor web in Go",
+      "title": "Coduri de status, pe scurt",
+      "content": "200 citire reusita\n201 resursa creata, cu antetul Location\n204 reusit, fara corp\n400 cererea este gresita\n401 nu stim cine esti\n403 stim cine esti, dar nu ai voie\n404 resursa nu exista\n409 cererea e corecta, dar intra in conflict cu datele existente\n\nDiferenta dintre 401 si 403 cade des la examen.",
+      "age": 518400,
+      "likes": [
+        "ioana@demo.ro"
+      ]
+    },
+    {
+      "author": "radu@demo.ro",
+      "kind": "explicatie",
+      "subject": "Retele de calculatoare",
+      "title": "Ce se intampla cand scrii o adresa in browser",
+      "content": "Browserul afla prin DNS adresa IP a domeniului, deschide o conexiune TCP, negociaza TLS daca adresa incepe cu https, apoi trimite cererea HTTP. Abia dupa raspuns incepe desenarea paginii, care porneste alte cereri pentru imagini, stiluri si scripturi.",
+      "age": 691200,
+      "likes": []
+    }
+  ],
+  "groups": [
+    {
+      "moderator": "ana@demo.ro",
+      "name": "Analiza pentru restanta",
+      "subject": "Analiza matematica",
+      "description": "Rezolvam subiecte din anii trecuti, cate doua pe saptamana. Fiecare aduce o rezolvare scrisa.",
+      "age": 1209600,
+      "members": [
+        {
+          "email": "ioana@demo.ro",
+          "status": "accepted"
+        },
+        {
+          "email": "stefania@demo.ro",
+          "status": "pending"
+        },
+        {
+          "email": "radu@demo.ro",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "moderator": "stefan@demo.ro",
+      "name": "Sisteme de operare, seria 34",
+      "subject": "Sisteme de operare",
+      "description": "Pregatim examenul din ianuarie: procese, sincronizare, memorie virtuala.",
+      "age": 864000,
+      "members": [
+        {
+          "email": "ana@demo.ro",
+          "status": "accepted"
+        },
+        {
+          "email": "mihai@demo.ro",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "moderator": "vlad@demo.ro",
+      "name": "Proiect Go: backend",
+      "subject": "Dezvoltarea aplicatiilor web in Go",
+      "description": "Ne ajutam la proiectul de laborator: Gin, SQLite, sesiuni si Docker.",
+      "age": 345600,
+      "members": []
+    }
+  ]
+}

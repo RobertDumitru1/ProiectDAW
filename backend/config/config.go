@@ -12,6 +12,7 @@ type Config struct {
 	Port            string
 	DBPath          string
 	UploadDir       string
+	StaticDir       string
 	SessionDuration time.Duration
 	CookieSecure    bool
 	AdminEmail      string
@@ -35,6 +36,7 @@ func Load() Config {
 		Port:            getEnv("PORT", "8080"),
 		DBPath:          getEnv("DB_PATH", "studyhub.db"),
 		UploadDir:       getEnv("UPLOAD_DIR", "uploads/avatars"),
+		StaticDir:       getEnv("STATIC_DIR", "../frontend/dist"),
 		SessionDuration: time.Duration(hours) * time.Hour,
 		CookieSecure:    cookieSecure,
 		AdminEmail:      strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL"))),

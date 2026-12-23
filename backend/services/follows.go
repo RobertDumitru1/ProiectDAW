@@ -11,7 +11,7 @@ func (svc *Services) FollowUser(viewer *models.User, targetID int64) (string, er
 		return "", models.ErrNotFound
 	}
 	if target.ID == viewer.ID {
-		return "", models.Invalid("nu te poți urmări pe tine")
+		return "", models.Invalid("nu te poti urmari pe tine")
 	}
 
 	status := "pending"

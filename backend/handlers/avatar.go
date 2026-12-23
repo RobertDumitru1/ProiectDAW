@@ -23,7 +23,7 @@ func (app *App) handleUploadAvatar(c *gin.Context) {
 			writeError(c, http.StatusRequestEntityTooLarge, "fotografia poate avea cel mult 2 MB")
 			return
 		}
-		writeError(c, http.StatusBadRequest, "lipsește fotografia")
+		writeError(c, http.StatusBadRequest, "lipseste fotografia")
 		return
 	}
 
@@ -51,7 +51,7 @@ func (app *App) handleUploadAvatar(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, models.ErrMediaType) {
-		writeError(c, http.StatusUnsupportedMediaType, "fotografia trebuie să fie JPEG, PNG sau WebP")
+		writeError(c, http.StatusUnsupportedMediaType, "fotografia trebuie sa fie JPEG, PNG sau WebP")
 		return
 	}
 	if errors.Is(err, models.ErrInvalid) {
@@ -69,7 +69,7 @@ func (app *App) handleUploadAvatar(c *gin.Context) {
 func (app *App) handleServeAvatar(c *gin.Context) {
 	fullPath, err := app.Services.ResolveAvatarPath(c.Param("filename"))
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "fotografia nu există")
+		writeError(c, http.StatusNotFound, "fotografia nu exista")
 		return
 	}
 	if err != nil {

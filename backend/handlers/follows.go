@@ -29,7 +29,7 @@ func (app *App) handleFollowUser(c *gin.Context) {
 
 	status, err := app.Services.FollowUser(currentUser(c), targetID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "studentul nu există")
+		writeError(c, http.StatusNotFound, "studentul nu exista")
 		return
 	}
 	if errors.Is(err, models.ErrInvalid) {
@@ -37,7 +37,7 @@ func (app *App) handleFollowUser(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, models.ErrDuplicate) {
-		writeError(c, http.StatusConflict, "urmărești deja acest student sau ai o cerere trimisă")
+		writeError(c, http.StatusConflict, "urmaresti deja acest student sau ai o cerere trimisa")
 		return
 	}
 	if err != nil {
@@ -56,7 +56,7 @@ func (app *App) handleUnfollowUser(c *gin.Context) {
 
 	err := app.Services.UnfollowUser(currentUser(c), targetID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "nu urmărești acest student")
+		writeError(c, http.StatusNotFound, "nu urmaresti acest student")
 		return
 	}
 	if err != nil {
@@ -85,7 +85,7 @@ func (app *App) handleAcceptFollowRequest(c *gin.Context) {
 
 	err := app.Services.AcceptFollowRequest(currentUser(c), followerID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "cererea nu mai există")
+		writeError(c, http.StatusNotFound, "cererea nu mai exista")
 		return
 	}
 	if err != nil {
@@ -104,7 +104,7 @@ func (app *App) handleRejectFollowRequest(c *gin.Context) {
 
 	err := app.Services.RejectFollowRequest(currentUser(c), followerID)
 	if errors.Is(err, models.ErrNotFound) {
-		writeError(c, http.StatusNotFound, "cererea nu mai există")
+		writeError(c, http.StatusNotFound, "cererea nu mai exista")
 		return
 	}
 	if err != nil {

@@ -140,7 +140,7 @@ func (svc *Services) ListPublicPosts(viewer *models.User, input models.PostFilte
 
 func (svc *Services) ListPublicSubjects(limit int) ([]models.SubjectStat, error) {
 	if limit < 1 || limit > 50 {
-		return nil, models.Invalid("limită invalidă")
+		return nil, models.Invalid("limita invalida")
 	}
 	return svc.Repo.ListPublicSubjects(limit)
 }
@@ -179,7 +179,7 @@ func validatePostInput(input models.PostInput) (models.PostRow, error) {
 		return models.PostRow{}, models.Invalid(errMsg)
 	}
 
-	content, errMsg := validateTextField(input.Content, "conținutul", 1, 10000)
+	content, errMsg := validateTextField(input.Content, "continutul", 1, 10000)
 	if errMsg != "" {
 		return models.PostRow{}, models.Invalid(errMsg)
 	}

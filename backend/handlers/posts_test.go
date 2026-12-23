@@ -14,7 +14,7 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 
 	anaID, anaCookie := env.registerAndComplete("ana@demo.ro", "Ana Popescu", "FMI", 3, "public")
 	mihaiID, mihaiCookie := env.registerAndComplete("mihai@demo.ro", "Mihai Ionescu", "AC", 4, "private")
-	_, stefanCookie := env.registerAndComplete("stefan@demo.ro", "Ștefan Munteanu", "AC", 2, "public")
+	_, stefanCookie := env.registerAndComplete("stefan@demo.ro", "\u0218tefan Munteanu", "AC", 2, "public")
 
 	if err := env.app.Services.EnsureAdmin("admin@demo.ro", "admin12345"); err != nil {
 		t.Fatalf("EnsureAdmin: %v", err)
@@ -28,7 +28,7 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 	noTitle := env.requestJSON(http.MethodPost, "/api/posts", map[string]string{
 		"kind":    "rezumat",
 		"title":   "",
-		"subject": "Analiză",
+		"subject": "Analiz\u0103",
 		"content": "Continut",
 	}, anaCookie)
 	if noTitle.Code != http.StatusBadRequest {
@@ -47,8 +47,8 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 
 	createAna1 := env.requestJSON(http.MethodPost, "/api/posts", map[string]string{
 		"kind":    "rezumat",
-		"title":   "Șiruri și serii convergente",
-		"subject": "Analiză",
+		"title":   "\u0218iruri \u0219i serii convergente",
+		"subject": "Analiz\u0103",
 		"content": "Criteriul raportului si radacinii.",
 	}, anaCookie)
 	if createAna1.Code != http.StatusCreated {
@@ -59,7 +59,7 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 
 	createAna2 := env.requestJSON(http.MethodPost, "/api/posts", map[string]string{
 		"kind":    "exercitiu",
-		"title":   "Zgomot și entropie",
+		"title":   "Zgomot si entropie",
 		"subject": "analiza",
 		"content": "Exercitiu rezolvat.",
 	}, anaCookie)
@@ -78,7 +78,7 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 	forbiddenEdit := env.requestJSON(http.MethodPut, fmt.Sprintf("/api/posts/%d", post1.ID), map[string]string{
 		"kind":    "rezumat",
 		"title":   "Titlu furat",
-		"subject": "Analiză",
+		"subject": "Analiz\u0103",
 		"content": "Text",
 	}, stefanCookie)
 	if forbiddenEdit.Code != http.StatusForbidden {
@@ -89,8 +89,8 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 
 	adminEdit := env.requestJSON(http.MethodPut, fmt.Sprintf("/api/posts/%d", post1.ID), map[string]string{
 		"kind":    "rezumat",
-		"title":   "Șiruri și serii convergente (revizuit)",
-		"subject": "Analiză",
+		"title":   "\u0218iruri \u0219i serii convergente (revizuit)",
+		"subject": "Analiz\u0103",
 		"content": "Text verificat de administrator.",
 	}, adminCookie)
 	if adminEdit.Code != http.StatusOK {
@@ -148,10 +148,10 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 	}
 	_ = json.Unmarshal(subjectsRes.Body.Bytes(), &subjectsPayload)
 	if len(subjectsPayload.Items) != 1 || subjectsPayload.Items[0].PostsCount != 2 {
-		t.Fatalf("'Analiză' si 'analiza' trebuiau grupate ca aceeasi materie (2 postari publice), am primit: %+v", subjectsPayload.Items)
+		t.Fatalf("'Analiza' si 'analiza' trebuiau grupate ca aceeasi materie (2 postari publice), am primit: %+v", subjectsPayload.Items)
 	}
 
-	popRes := env.requestJSON(http.MethodGet, "/api/posts?subject=Analiză&sort=popular", nil, nil)
+	popRes := env.requestJSON(http.MethodGet, "/api/posts?subject=Analiz\u0103&sort=popular", nil, nil)
 	if popRes.Code != http.StatusOK {
 		t.Fatalf("asteptam 200 la GET /api/posts?sort=popular, am primit %d", popRes.Code)
 	}
@@ -170,7 +170,7 @@ func TestPostsCRUDPermissionsLikesFeedAndExplore(t *testing.T) {
 	}
 	_ = json.Unmarshal(titleRes.Body.Bytes(), &titlePage)
 	if len(titlePage.Items) != 2 || titlePage.Items[0].ID != post1.ID {
-		t.Fatalf("'Șiruri...' nu trebuie sa ajunga dupa 'Zgomot...' la sort=title: %+v", titlePage.Items)
+		t.Fatalf("'Siruri...' nu trebuie sa ajunga dupa 'Zgomot...' la sort=title: %+v", titlePage.Items)
 	}
 
 	adminDel := env.requestJSON(http.MethodDelete, fmt.Sprintf("/api/posts/%d", post1.ID), nil, adminCookie)

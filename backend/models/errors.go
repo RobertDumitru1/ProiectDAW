@@ -3,12 +3,17 @@ package models
 import "errors"
 
 var (
-	ErrNotFound  = errors.New("resursa nu există")
-	ErrDuplicate = errors.New("resursa există deja")
+	ErrNotFound  = errors.New("resursa nu exista")
+	ErrDuplicate = errors.New("resursa exista deja")
 	ErrForbidden = errors.New("acces interzis")
 	ErrInvalid   = errors.New("date invalide")
-	ErrTooLarge  = errors.New("fișier prea mare")
-	ErrMediaType = errors.New("tip de fișier nepermis")
+	ErrTooLarge  = errors.New("fisier prea mare")
+	ErrMediaType = errors.New("tip de fisier nepermis")
+
+	ErrNotMember       = errors.New("nu faci parte din grup")
+	ErrNotListed       = errors.New("studentul nu este in aceasta lista")
+	ErrModeratorLeave  = errors.New("moderatorul nu poate parasi grupul")
+	ErrModeratorRemove = errors.New("moderatorul nu poate fi eliminat")
 )
 
 type InvalidError struct {

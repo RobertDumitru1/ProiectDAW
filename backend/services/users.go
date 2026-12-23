@@ -152,11 +152,11 @@ func (svc *Services) UpdateProfile(userID int64, input models.ProfileInput) (mod
 	}
 
 	if input.StudyYear < 1 || input.StudyYear > 6 {
-		return models.Me{}, models.Invalid("anul de studiu trebuie să fie între 1 și 6")
+		return models.Me{}, models.Invalid("anul de studiu trebuie sa fie intre 1 si 6")
 	}
 
 	if input.Visibility != "public" && input.Visibility != "private" {
-		return models.Me{}, models.Invalid("vizibilitate invalidă")
+		return models.Me{}, models.Invalid("vizibilitate invalida")
 	}
 
 	cleanInput := models.ProfileInput{
@@ -190,7 +190,7 @@ func (svc *Services) SearchUsers(viewer *models.User, input models.UserSearchInp
 	if rawYear != "" {
 		parsed, err := strconv.Atoi(rawYear)
 		if err != nil || parsed < 1 || parsed > 6 {
-			return nil, 0, models.Invalid("anul de studiu trebuie să fie între 1 și 6")
+			return nil, 0, models.Invalid("anul de studiu trebuie sa fie intre 1 si 6")
 		}
 		studyYear = parsed
 	}

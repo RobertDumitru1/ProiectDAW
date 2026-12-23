@@ -12,7 +12,7 @@ import (
 func (app *App) handleRegister(c *gin.Context) {
 	var input models.AuthInput
 	if err := c.ShouldBindJSON(&input); err != nil {
-		writeError(c, http.StatusBadRequest, "date de înregistrare invalide")
+		writeError(c, http.StatusBadRequest, "date de inregistrare invalide")
 		return
 	}
 
@@ -22,7 +22,7 @@ func (app *App) handleRegister(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, models.ErrDuplicate) {
-		writeError(c, http.StatusConflict, "există deja un cont cu acest email")
+		writeError(c, http.StatusConflict, "exista deja un cont cu acest email")
 		return
 	}
 	if err != nil {
@@ -46,7 +46,7 @@ func (app *App) handleLogin(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, models.ErrForbidden) {
-		writeError(c, http.StatusUnauthorized, "email sau parolă greșite")
+		writeError(c, http.StatusUnauthorized, "email sau parola gresite")
 		return
 	}
 	if err != nil {
