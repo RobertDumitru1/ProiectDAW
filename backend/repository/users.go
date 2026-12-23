@@ -90,7 +90,7 @@ func (r *Repository) EnsureAdmin(email, passwordHash string) error {
 	return r.DB.Create(&admin).Error
 }
 
-func (r *Repository) UpdateProfile(userID int64, input models.ProfileInput, nameSearch string) (*models.User, error) {
+func (r *Repository) UpdateProfile(userID int64, input models.ProfileInput, nameSearch, facultySearch string) (*models.User, error) {
 	err := r.DB.Transaction(func(tx *gorm.DB) error {
 		var current models.User
 		if err := tx.Where("id = ?", userID).First(&current).Error; err != nil {
@@ -98,6 +98,21 @@ func (r *Repository) UpdateProfile(userID int64, input models.ProfileInput, name
 				return models.ErrNotFound
 			}
 			return err
+		}
+
+		emailToSave := current.Email
+		if input.Email != nil && *input.Email != current.Email {
+			var existingCount int64
+			err := tx.Model(&models.User{}).
+				Where("email = ? AND id != ?", *input.Email, userID).
+				Count(&existingCount).Error
+			if err != nil {
+				return err
+			}
+			if existingCount > 0 {
+				return models.ErrDuplicate
+			}
+			emailToSave = *input.Email
 		}
 
 		complete := input.FullName != "" &&
@@ -110,15 +125,20 @@ func (r *Repository) UpdateProfile(userID int64, input models.ProfileInput, name
 		err := tx.Model(&models.User{}).
 			Where("id = ?", userID).
 			Updates(map[string]any{
+				"email":            emailToSave,
 				"full_name":        input.FullName,
 				"name_search":      nameSearch,
 				"bio":              input.Bio,
 				"faculty":          input.Faculty,
+				"faculty_search":   facultySearch,
 				"study_year":       input.StudyYear,
 				"visibility":       input.Visibility,
 				"profile_complete": complete,
 			}).Error
 		if err != nil {
+			if strings.Contains(strings.ToUpper(err.Error()), "UNIQUE") {
+				return models.ErrDuplicate
+			}
 			return err
 		}
 

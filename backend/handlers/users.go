@@ -23,6 +23,10 @@ func (app *App) handleUpdateProfile(c *gin.Context) {
 		writeError(c, http.StatusBadRequest, err.Error())
 		return
 	}
+	if errors.Is(err, models.ErrDuplicate) {
+		writeError(c, http.StatusConflict, "există deja un cont cu acest email")
+		return
+	}
 	if err != nil {
 		internalError(c, err)
 		return

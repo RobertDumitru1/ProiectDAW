@@ -182,6 +182,73 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 	}
 }
 
+func TestProfileEmailEditing(t *testing.T) {
+	env := newTestEnv(t)
+
+	_, anaCookie := env.registerAndComplete("ana@demo.ro", "Ana Popescu", "FMI", 2, "public")
+	env.registerAndComplete("mihai@demo.ro", "Mihai Ionescu", "FMI", 3, "private")
+
+	dupRes := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
+		"email":      "MIHAI@demo.ro",
+		"full_name":  "Ana Popescu",
+		"bio":        "Salut",
+		"faculty":    "FMI",
+		"study_year": 2,
+		"visibility": "public",
+	}, anaCookie)
+	if dupRes.Code != http.StatusConflict {
+		t.Fatalf("asteptam 409 la email deja folosit, am primit %d", dupRes.Code)
+	}
+
+	badEmailRes := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
+		"email":      "fara-arond",
+		"full_name":  "Ana Popescu",
+		"bio":        "Salut",
+		"faculty":    "FMI",
+		"study_year": 2,
+		"visibility": "public",
+	}, anaCookie)
+	if badEmailRes.Code != http.StatusBadRequest {
+		t.Fatalf("asteptam 400 la email invalid, am primit %d", badEmailRes.Code)
+	}
+
+	okRes := env.requestJSON(http.MethodPut, "/api/me/profile", map[string]any{
+		"email":      "ana.nou@demo.ro",
+		"full_name":  "Ana Popescu",
+		"bio":        "Salut",
+		"faculty":    "FMI",
+		"study_year": 2,
+		"visibility": "public",
+	}, anaCookie)
+	if okRes.Code != http.StatusOK {
+		t.Fatalf("asteptam 200 la schimbarea emailului, am primit %d: %s", okRes.Code, okRes.Body.String())
+	}
+
+	var updated models.Me
+	if err := json.Unmarshal(okRes.Body.Bytes(), &updated); err != nil {
+		t.Fatalf("decodare Me: %v", err)
+	}
+	if updated.Email != "ana.nou@demo.ro" {
+		t.Fatalf("emailul nu s-a actualizat: %q", updated.Email)
+	}
+
+	oldLogin := env.requestJSON(http.MethodPost, "/api/login", map[string]string{
+		"email":    "ana@demo.ro",
+		"password": "parola123",
+	}, nil)
+	if oldLogin.Code != http.StatusUnauthorized {
+		t.Fatalf("vechiul email nu mai trebuie sa functioneze la login, status %d", oldLogin.Code)
+	}
+
+	newLogin := env.requestJSON(http.MethodPost, "/api/login", map[string]string{
+		"email":    "ana.nou@demo.ro",
+		"password": "parola123",
+	}, nil)
+	if newLogin.Code != http.StatusOK {
+		t.Fatalf("noul email trebuia sa functioneze la login, status %d", newLogin.Code)
+	}
+}
+
 func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 	env := newTestEnv(t)
 

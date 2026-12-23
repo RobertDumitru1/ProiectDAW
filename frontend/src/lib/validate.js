@@ -35,6 +35,9 @@ export function validateAvatar(file) {
 export function validateProfile(values, hasAvatar) {
   const errors = {}
   if (!hasAvatar) errors.avatar = 'Adaugă o fotografie de profil.'
+  if (values.email !== undefined && !/^\S+@\S+\.\S+$/.test(values.email.trim())) {
+    errors.email = 'Scrie o adresă de email validă, de exemplu ana@student.ro.'
+  }
   checkText(errors, values, 'full_name', 3, 100, 'Scrie numele complet.')
   checkText(errors, values, 'bio', 1, 300, 'Scrie câteva cuvinte despre tine.')
   checkText(errors, values, 'faculty', 2, 100, 'Scrie facultatea.')

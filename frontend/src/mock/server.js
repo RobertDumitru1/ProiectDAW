@@ -189,6 +189,14 @@ on('POST', '/logout', 'user', () => {
 on('GET', '/me', 'user', ({ me }) => [200, showMe(me)])
 
 on('PUT', '/me/profile', 'user', ({ me, body }) => {
+  let email = me.email
+  if (body?.email !== undefined) {
+    email = String(body.email ?? '').trim().toLowerCase()
+    if (!/^\S+@\S+\.\S+$/.test(email)) fail(400, 'email invalid')
+    if (db.users.some((u) => u.email === email && u.id !== me.id)) {
+      fail(409, 'există deja un cont cu acest email')
+    }
+  }
   const full_name = text(body, 'full_name', 'numele', 3, 100)
   const bio = text(body, 'bio', 'descrierea', 1, 300)
   const faculty = text(body, 'faculty', 'facultatea', 2, 100)
@@ -199,7 +207,7 @@ on('PUT', '/me/profile', 'user', ({ me, body }) => {
   if (!['public', 'private'].includes(body.visibility)) fail(400, 'vizibilitate invalidă')
 
   const becomesPublic = me.visibility === 'private' && body.visibility === 'public'
-  Object.assign(me, { full_name, bio, faculty, study_year, visibility: body.visibility })
+  Object.assign(me, { email, full_name, bio, faculty, study_year, visibility: body.visibility })
   if (becomesPublic) {
     for (const f of db.follows) if (f.to === me.id) f.status = 'accepted'
   }

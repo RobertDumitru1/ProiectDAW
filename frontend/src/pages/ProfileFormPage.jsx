@@ -16,6 +16,7 @@ export default function ProfileFormPage() {
   const isFirstTime = !me.profile_complete
 
   const form = useForm({
+    email: me.email,
     full_name: me.full_name,
     bio: me.bio,
     faculty: me.faculty,
@@ -45,18 +46,25 @@ export default function ProfileFormPage() {
 
   async function send(v) {
     if (file) await uploadAvatar(file)
-    const updated = await updateProfile({ ...v, study_year: Number(v.study_year) })
+    const updated = await updateProfile({
+      ...v,
+      email: v.email.trim(),
+      study_year: Number(v.study_year),
+    })
     setMe(updated)
     toast('Profil salvat')
     navigate(isFirstTime ? '/' : `/studenti/${updated.id}`)
   }
+
+  const explain = (error) =>
+    error.status === 409 ? { email: 'Există deja un cont cu acest email.' } : null
 
   return (
     <Sheet
       title={isFirstTime ? 'Completează-ți profilul' : 'Modifică profilul'}
       intro={isFirstTime ? 'Toate câmpurile sunt obligatorii. După aceea poți publica, urmări colegi și intra în grupuri.' : ''}
     >
-      <form className="form" onSubmit={form.submit(validate, send)} noValidate>
+      <form className="form" onSubmit={form.submit(validate, send, explain)} noValidate>
         {errors.form && <p className="error" role="alert">{errors.form}</p>}
 
         <div className="field">
@@ -73,6 +81,8 @@ export default function ProfileFormPage() {
         </div>
 
         <Field label="Nume complet" autoComplete="name" {...form.field('full_name')} />
+        <Field label="Email" type="email" autoComplete="email"
+          hint="Nu apare pe profilul tău." {...form.field('email')} />
         <Field as="textarea" rows={3} label="Descriere"
           hint="Ce studiezi, la ce te pricepi, ce cauți." {...form.field('bio')} />
         <Field label="Facultate" {...form.field('faculty')} />

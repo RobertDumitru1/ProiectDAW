@@ -12,6 +12,7 @@ type User struct {
 	Bio             string `gorm:"column:bio"`
 	AvatarURL       string `gorm:"column:avatar_url"`
 	Faculty         string `gorm:"column:faculty"`
+	FacultySearch   string `gorm:"column:faculty_search"`
 	StudyYear       *int   `gorm:"column:study_year"`
 	Visibility      string `gorm:"column:visibility"`
 	ProfileComplete bool   `gorm:"column:profile_complete"`
@@ -146,6 +147,7 @@ type Post struct {
 	Subject    string    `json:"subject"`
 	Content    string    `json:"content"`
 	CreatedAt  int64     `json:"created_at"`
+	UpdatedAt  int64     `json:"updated_at,omitempty"`
 	Author     UserBrief `json:"author"`
 	LikesCount int       `json:"likes_count"`
 	LikedByMe  bool      `json:"liked_by_me"`
@@ -157,6 +159,7 @@ type Group struct {
 	Subject      string      `json:"subject"`
 	Description  string      `json:"description"`
 	CreatedAt    int64       `json:"created_at"`
+	UpdatedAt    int64       `json:"updated_at,omitempty"`
 	Moderator    UserBrief   `json:"moderator"`
 	MembersCount int         `json:"members_count"`
 	MyStatus     string      `json:"my_status"`
@@ -170,17 +173,31 @@ type PageResponse struct {
 	Total int `json:"total"`
 }
 
+type ListParams struct {
+	Page  int
+	Limit int
+	Sort  string
+}
+
+type UserSearchInput struct {
+	Query     string
+	Faculty   string
+	StudyYear string
+	ListParams
+}
+
 type AuthInput struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
 type ProfileInput struct {
-	FullName   string `json:"full_name"`
-	Bio        string `json:"bio"`
-	Faculty    string `json:"faculty"`
-	StudyYear  int    `json:"study_year"`
-	Visibility string `json:"visibility"`
+	Email      *string `json:"email"`
+	FullName   string  `json:"full_name"`
+	Bio        string  `json:"bio"`
+	Faculty    string  `json:"faculty"`
+	StudyYear  int     `json:"study_year"`
+	Visibility string  `json:"visibility"`
 }
 
 type PostInput struct {

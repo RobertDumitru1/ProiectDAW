@@ -126,6 +126,15 @@ func (svc *Services) GetVisibleUser(viewer *models.User, targetID int64) (models
 }
 
 func (svc *Services) UpdateProfile(userID int64, input models.ProfileInput) (models.Me, error) {
+	var cleanEmailPtr *string
+	if input.Email != nil {
+		cleanEmail := strings.ToLower(strings.TrimSpace(*input.Email))
+		if !isValidEmail(cleanEmail) {
+			return models.Me{}, models.Invalid("email invalid")
+		}
+		cleanEmailPtr = &cleanEmail
+	}
+
 	fullName, errMsg := validateTextField(input.FullName, "numele", 3, 100)
 	if errMsg != "" {
 		return models.Me{}, models.Invalid(errMsg)
@@ -150,6 +159,7 @@ func (svc *Services) UpdateProfile(userID int64, input models.ProfileInput) (mod
 	}
 
 	cleanInput := models.ProfileInput{
+		Email:      cleanEmailPtr,
 		FullName:   fullName,
 		Bio:        bio,
 		Faculty:    faculty,
@@ -157,7 +167,12 @@ func (svc *Services) UpdateProfile(userID int64, input models.ProfileInput) (mod
 		Visibility: input.Visibility,
 	}
 
-	updated, err := svc.Repo.UpdateProfile(userID, cleanInput, textutil.Normalize(fullName))
+	updated, err := svc.Repo.UpdateProfile(
+		userID,
+		cleanInput,
+		textutil.Normalize(fullName),
+		textutil.Normalize(faculty),
+	)
 	if err != nil {
 		return models.Me{}, err
 	}

@@ -6,9 +6,14 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+
+	"studyhub/models"
 )
 
-const pageSize = 10
+const (
+	pageSize = 10
+	maxLimit = 50
+)
 
 func writeError(c *gin.Context, status int, message string) {
 	c.JSON(status, gin.H{"error": message})
@@ -37,4 +42,44 @@ func parsePage(c *gin.Context) (int, bool) {
 		return 0, false
 	}
 	return page, true
+}
+
+func parseListParams(c *gin.Context, allowedSorts []string) (models.ListParams, bool) {
+	page, ok := parsePage(c)
+	if !ok {
+		return models.ListParams{}, false
+	}
+
+	rawLimit := c.DefaultQuery("limit", strconv.Itoa(pageSize))
+	limit, err := strconv.Atoi(rawLimit)
+	if err != nil || limit < 1 || limit > maxLimit {
+		writeError(c, http.StatusBadRequest, "limită invalidă")
+		return models.ListParams{}, false
+	}
+
+	defaultSort := ""
+	if len(allowedSorts) > 0 {
+		defaultSort = allowedSorts[0]
+	}
+
+	sortBy := c.DefaultQuery("sort", defaultSort)
+	if len(allowedSorts) > 0 {
+		validSort := false
+		for _, allowed := range allowedSorts {
+			if sortBy == allowed {
+				validSort = true
+				break
+			}
+		}
+		if !validSort {
+			writeError(c, http.StatusBadRequest, "criteriu de sortare invalid")
+			return models.ListParams{}, false
+		}
+	}
+
+	return models.ListParams{
+		Page:  page,
+		Limit: limit,
+		Sort:  sortBy,
+	}, true
 }
