@@ -3,12 +3,11 @@ package main
 import (
 	"log"
 
-	"golang.org/x/crypto/bcrypt"
-
 	"studyhub/config"
 	"studyhub/database"
 	"studyhub/handlers"
-	"studyhub/store"
+	"studyhub/repository"
+	"studyhub/services"
 )
 
 func main() {
@@ -18,22 +17,19 @@ func main() {
 	if err != nil {
 		log.Fatalf("eroare la deschiderea bazei de date: %v", err)
 	}
-	defer db.Close()
+	defer database.Close(db)
 
-	st := store.New(db)
+	repo := repository.New(db)
+	svc := services.New(repo, cfg.UploadDir, cfg.SessionDuration)
 
 	if cfg.AdminEmail != "" && cfg.AdminPassword != "" {
-		hash, err := bcrypt.GenerateFromPassword([]byte(cfg.AdminPassword), bcrypt.DefaultCost)
-		if err != nil {
-			log.Fatalf("eroare la criptarea parolei de administrator: %v", err)
-		}
-		if err := st.EnsureAdmin(cfg.AdminEmail, string(hash)); err != nil {
+		if err := svc.EnsureAdmin(cfg.AdminEmail, cfg.AdminPassword); err != nil {
 			log.Fatalf("eroare la crearea contului de administrator: %v", err)
 		}
 		log.Printf("Contul de administrator (%s) este pregătit.", cfg.AdminEmail)
 	}
 
-	app := handlers.NewApp(cfg, st)
+	app := handlers.NewApp(cfg, svc)
 	router := app.Router()
 
 	log.Printf("Serverul StudyHub pornește pe http://localhost:%s", cfg.Port)

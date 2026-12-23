@@ -13,9 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"golang.org/x/crypto/bcrypt"
-
 	"studyhub/models"
+	"studyhub/services"
 )
 
 var validPNG = []byte{
@@ -70,7 +69,7 @@ func (e *testEnv) registerAndComplete(email, fullName, faculty string, year int,
 	}, nil)
 	cookie := findSessionCookie(login)
 	if cookie == nil {
-		e.t.Fatalf("login %s: lipsește cookie", email)
+		e.t.Fatalf("login %s: lipseste cookie", email)
 	}
 
 	av := e.uploadAvatar(cookie, "avatar", "poza.png", validPNG)
@@ -94,7 +93,7 @@ func (e *testEnv) registerAndComplete(email, fullName, faculty string, year int,
 		e.t.Fatalf("decodare Me: %v", err)
 	}
 	if !me.ProfileComplete {
-		e.t.Fatalf("profilul lui %s ar trebui să fie complet", email)
+		e.t.Fatalf("profilul lui %s ar trebui sa fie complet", email)
 	}
 	return me.ID, cookie
 }
@@ -144,34 +143,34 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 		"visibility": "public",
 	}, cookie)
 	if textOnly.Code != http.StatusOK {
-		t.Fatalf("așteptam 200 la salvarea textului, am primit %d", textOnly.Code)
+		t.Fatalf("asteptam 200 la salvarea textului, am primit %d", textOnly.Code)
 	}
 	var meBeforeAvatar models.Me
 	_ = json.Unmarshal(textOnly.Body.Bytes(), &meBeforeAvatar)
 	if meBeforeAvatar.ProfileComplete {
-		t.Fatalf("profilul nu trebuie marcat complet fără fotografie")
+		t.Fatalf("profilul nu trebuie marcat complet fara fotografie")
 	}
 
 	fakeImg := env.uploadAvatar(cookie, "avatar", "fals.png", []byte("acesta este un text, nu o imagine"))
 	if fakeImg.Code != http.StatusUnsupportedMediaType {
-		t.Fatalf("așteptam 415 pentru conținut non-imagine, am primit %d", fakeImg.Code)
+		t.Fatalf("asteptam 415 pentru continut non-imagine, am primit %d", fakeImg.Code)
 	}
 
-	tooBig := make([]byte, maxAvatarBytes+100)
+	tooBig := make([]byte, services.MaxAvatarBytes+100)
 	copy(tooBig, validPNG)
 	bigRes := env.uploadAvatar(cookie, "avatar", "mare.png", tooBig)
 	if bigRes.Code != http.StatusRequestEntityTooLarge {
-		t.Fatalf("așteptam 413 pentru fișier > 2 MB, am primit %d", bigRes.Code)
+		t.Fatalf("asteptam 413 pentru fisier > 2 MB, am primit %d", bigRes.Code)
 	}
 
 	okAvatar := env.uploadAvatar(cookie, "avatar", "../../nume-periculos.png", validPNG)
 	if okAvatar.Code != http.StatusOK {
-		t.Fatalf("așteptam 200 la avatar valid, am primit %d: %s", okAvatar.Code, okAvatar.Body.String())
+		t.Fatalf("asteptam 200 la avatar valid, am primit %d: %s", okAvatar.Code, okAvatar.Body.String())
 	}
 	var meAfter models.Me
 	_ = json.Unmarshal(okAvatar.Body.Bytes(), &meAfter)
 	if !meAfter.ProfileComplete {
-		t.Fatalf("după încărcarea fotografiei profilul trebuia să fie complet")
+		t.Fatalf("dupa incarcarea fotografiei profilul trebuia sa fie complet")
 	}
 	if !strings.HasPrefix(meAfter.AvatarURL, "/api/avatars/") || strings.Contains(meAfter.AvatarURL, "periculos") {
 		t.Fatalf("numele fotografiei trebuia generat de server, am primit %q", meAfter.AvatarURL)
@@ -179,7 +178,7 @@ func TestProfileAndAvatarValidation(t *testing.T) {
 
 	serveRes := env.requestJSON(http.MethodGet, meAfter.AvatarURL, nil, nil)
 	if serveRes.Code != http.StatusOK {
-		t.Fatalf("fotografia nu a putut fi citită de la %s: status %d", meAfter.AvatarURL, serveRes.Code)
+		t.Fatalf("fotografia nu a putut fi citita de la %s: status %d", meAfter.AvatarURL, serveRes.Code)
 	}
 }
 
@@ -197,7 +196,7 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 
 	res := env.requestJSON(http.MethodGet, "/api/users?q=stef", nil, nil)
 	if res.Code != http.StatusOK {
-		t.Fatalf("așteptam 200 la căutare, am primit %d: %s", res.Code, res.Body.String())
+		t.Fatalf("asteptam 200 la cautare, am primit %d: %s", res.Code, res.Body.String())
 	}
 
 	var payload struct {
@@ -207,26 +206,26 @@ func TestSearchWithoutDiacriticsAndPagination(t *testing.T) {
 		Total int              `json:"total"`
 	}
 	if err := json.Unmarshal(res.Body.Bytes(), &payload); err != nil {
-		t.Fatalf("decodare căutare: %v", err)
+		t.Fatalf("decodare cautare: %v", err)
 	}
 	if payload.Total != 2 || len(payload.Items) != 2 {
-		t.Fatalf("așteptam 2 studenți găsiți, am primit total=%d len=%d", payload.Total, len(payload.Items))
+		t.Fatalf("asteptam 2 studenti gasiti, am primit total=%d len=%d", payload.Total, len(payload.Items))
 	}
 
 	for _, item := range payload.Items {
 		if item["visibility"] == "private" {
 			if _, exists := item["faculty"]; exists {
-				t.Fatalf("profilul privat din căutare nu are voie să trimită faculty în JSON: %+v", item)
+				t.Fatalf("profilul privat din cautare nu are voie sa trimita faculty in JSON: %+v", item)
 			}
 		}
 		if _, exists := item["email"]; exists {
-			t.Fatalf("emailul nu trebuie să apară niciodată în profilul public/căutare")
+			t.Fatalf("emailul nu trebuie sa apara niciodata in profilul public/cautare")
 		}
 	}
 
 	noQuery := env.requestJSON(http.MethodGet, "/api/users", nil, nil)
 	if noQuery.Code != http.StatusBadRequest {
-		t.Fatalf("așteptam 400 fără q, am primit %d", noQuery.Code)
+		t.Fatalf("asteptam 400 fara q, am primit %d", noQuery.Code)
 	}
 }
 
@@ -250,8 +249,7 @@ func TestVisibilityTable(t *testing.T) {
 		"accepted@demo.ro", "Vlad Urmăritor", "Chimie", 5, "public",
 	)
 
-	adminHash, _ := bcrypt.GenerateFromPassword([]byte("admin12345"), bcrypt.DefaultCost)
-	if err := env.app.Store.EnsureAdmin("admin@demo.ro", string(adminHash)); err != nil {
+	if err := env.app.Services.EnsureAdmin("admin@demo.ro", "admin12345"); err != nil {
 		t.Fatalf("EnsureAdmin: %v", err)
 	}
 	adminLogin := env.requestJSON(http.MethodPost, "/api/login", map[string]string{
@@ -261,12 +259,13 @@ func TestVisibilityTable(t *testing.T) {
 	adminCookie := findSessionCookie(adminLogin)
 
 	now := time.Now().Unix()
-	if _, err := env.app.Store.DB.Exec(
+	err := env.app.Services.Repo.DB.Exec(
 		`INSERT INTO follows (follower_id, followed_id, status, created_at) VALUES (?, ?, 'pending', ?), (?, ?, 'accepted', ?)`,
 		pendingID, privID, now,
 		acceptedID, privID, now,
-	); err != nil {
-		t.Fatalf("inserare follows în test: %v", err)
+	).Error
+	if err != nil {
+		t.Fatalf("inserare follows in test: %v", err)
 	}
 
 	privateBaseKeys := []string{"avatar_url", "bio", "full", "full_name", "id", "relation", "visibility"}
@@ -284,17 +283,12 @@ func TestVisibilityTable(t *testing.T) {
 	}{
 		{"Vizitator -> Profil public", pubID, nil, true, "none"},
 		{"Vizitator -> Profil privat", privID, nil, false, "none"},
-
-		{"Student fără relație -> Profil public", pubID, strangerCookie, true, "none"},
-		{"Student fără relație -> Profil privat", privID, strangerCookie, false, "none"},
-
-		{"Student cu cerere în așteptare -> Profil privat", privID, pendingCookie, false, "pending"},
-
-		{"Urmăritor acceptat -> Profil privat", privID, acceptedCookie, true, "accepted"},
-
+		{"Student fara relatie -> Profil public", pubID, strangerCookie, true, "none"},
+		{"Student fara relatie -> Profil privat", privID, strangerCookie, false, "none"},
+		{"Student cu cerere in asteptare -> Profil privat", privID, pendingCookie, false, "pending"},
+		{"Urmaritor acceptat -> Profil privat", privID, acceptedCookie, true, "accepted"},
 		{"Proprietarul -> Profil public", pubID, pubOwnerCookie, true, "self"},
 		{"Proprietarul -> Profil privat", privID, privOwnerCookie, true, "self"},
-
 		{"Administrator -> Profil public", pubID, adminCookie, true, "none"},
 		{"Administrator -> Profil privat", privID, adminCookie, true, "none"},
 	}
@@ -304,7 +298,7 @@ func TestVisibilityTable(t *testing.T) {
 			path := fmt.Sprintf("/api/users/%d", tc.targetID)
 			res := env.requestJSON(http.MethodGet, path, nil, tc.viewerCookie)
 			if res.Code != http.StatusOK {
-				t.Fatalf("așteptam 200, am primit %d: %s", res.Code, res.Body.String())
+				t.Fatalf("asteptam 200, am primit %d: %s", res.Code, res.Body.String())
 			}
 
 			var raw map[string]any
@@ -313,13 +307,13 @@ func TestVisibilityTable(t *testing.T) {
 			}
 
 			if raw["full"] != tc.wantFull {
-				t.Fatalf("full = %v, așteptam %v", raw["full"], tc.wantFull)
+				t.Fatalf("full = %v, asteptam %v", raw["full"], tc.wantFull)
 			}
 			if raw["relation"] != tc.wantRelation {
-				t.Fatalf("relation = %v, așteptam %q", raw["relation"], tc.wantRelation)
+				t.Fatalf("relation = %v, asteptam %q", raw["relation"], tc.wantRelation)
 			}
 			if _, hasEmail := raw["email"]; hasEmail {
-				t.Fatalf("emailul nu trebuie să apară niciodată în GET /api/users/:id")
+				t.Fatalf("emailul nu trebuie sa apara niciodata in GET /api/users/:id")
 			}
 
 			gotKeys := make([]string, 0, len(raw))
@@ -333,7 +327,7 @@ func TestVisibilityTable(t *testing.T) {
 				wantKeys = fullKeys
 			}
 			if !reflect.DeepEqual(gotKeys, wantKeys) {
-				t.Fatalf("chei JSON = %v, așteptam %v", gotKeys, wantKeys)
+				t.Fatalf("chei JSON = %v, asteptam %v", gotKeys, wantKeys)
 			}
 		})
 	}

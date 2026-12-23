@@ -3,19 +3,34 @@ package models
 import "encoding/json"
 
 type User struct {
-	ID              int64
-	Email           string
-	PasswordHash    string
-	Role            string
-	FullName        string
-	NameSearch      string
-	Bio             string
-	AvatarURL       string
-	Faculty         string
-	StudyYear       *int
-	Visibility      string
-	ProfileComplete bool
-	CreatedAt       int64
+	ID              int64  `gorm:"column:id;primaryKey;autoIncrement"`
+	Email           string `gorm:"column:email"`
+	PasswordHash    string `gorm:"column:password_hash"`
+	Role            string `gorm:"column:role"`
+	FullName        string `gorm:"column:full_name"`
+	NameSearch      string `gorm:"column:name_search"`
+	Bio             string `gorm:"column:bio"`
+	AvatarURL       string `gorm:"column:avatar_url"`
+	Faculty         string `gorm:"column:faculty"`
+	StudyYear       *int   `gorm:"column:study_year"`
+	Visibility      string `gorm:"column:visibility"`
+	ProfileComplete bool   `gorm:"column:profile_complete"`
+	CreatedAt       int64  `gorm:"column:created_at"`
+}
+
+func (User) TableName() string {
+	return "users"
+}
+
+type Session struct {
+	TokenHash string `gorm:"column:token_hash;primaryKey"`
+	UserID    int64  `gorm:"column:user_id"`
+	ExpiresAt int64  `gorm:"column:expires_at"`
+	CreatedAt int64  `gorm:"column:created_at"`
+}
+
+func (Session) TableName() string {
+	return "sessions"
 }
 
 type UserBrief struct {

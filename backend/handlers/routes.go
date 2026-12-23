@@ -38,7 +38,6 @@ func (app *App) Router() *gin.Engine {
 	{
 		auth.POST("/logout", app.handleLogout)
 		auth.GET("/me", app.handleGetMe)
-
 		auth.PUT("/me/profile", app.handleUpdateProfile)
 		auth.PUT("/me/avatar", app.handleUploadAvatar)
 	}

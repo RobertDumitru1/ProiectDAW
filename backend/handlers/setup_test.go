@@ -12,7 +12,8 @@ import (
 
 	"studyhub/config"
 	"studyhub/database"
-	"studyhub/store"
+	"studyhub/repository"
+	"studyhub/services"
 )
 
 type testEnv struct {
@@ -27,10 +28,10 @@ func newTestEnv(t *testing.T) *testEnv {
 
 	db, err := database.Open(":memory:")
 	if err != nil {
-		t.Fatalf("deschidere sqlite în memorie: %v", err)
+		t.Fatalf("deschidere sqlite in memorie: %v", err)
 	}
 	t.Cleanup(func() {
-		_ = db.Close()
+		_ = database.Close(db)
 	})
 
 	cfg := config.Config{
@@ -40,8 +41,9 @@ func newTestEnv(t *testing.T) *testEnv {
 		SessionDuration: 2 * time.Hour,
 	}
 
-	st := store.New(db)
-	app := NewApp(cfg, st)
+	repo := repository.New(db)
+	svc := services.New(repo, cfg.UploadDir, cfg.SessionDuration)
+	app := NewApp(cfg, svc)
 	return &testEnv{
 		t:      t,
 		app:    app,

@@ -2,15 +2,11 @@ package handlers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
-	"strings"
-	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 
 	"studyhub/models"
-	"studyhub/textutil"
 )
 
 func (app *App) handleUpdateProfile(c *gin.Context) {
@@ -22,69 +18,30 @@ func (app *App) handleUpdateProfile(c *gin.Context) {
 		return
 	}
 
-	fullName, errMsg := validateTextField(input.FullName, "numele", 3, 100)
-	if errMsg != "" {
-		writeError(c, http.StatusBadRequest, errMsg)
+	me, err := app.Services.UpdateProfile(user.ID, input)
+	if errors.Is(err, models.ErrInvalid) {
+		writeError(c, http.StatusBadRequest, err.Error())
 		return
 	}
-
-	bio, errMsg := validateTextField(input.Bio, "descrierea", 1, 300)
-	if errMsg != "" {
-		writeError(c, http.StatusBadRequest, errMsg)
-		return
-	}
-
-	faculty, errMsg := validateTextField(input.Faculty, "facultatea", 2, 100)
-	if errMsg != "" {
-		writeError(c, http.StatusBadRequest, errMsg)
-		return
-	}
-
-	if input.StudyYear < 1 || input.StudyYear > 6 {
-		writeError(c, http.StatusBadRequest, "anul de studiu trebuie să fie între 1 și 6")
-		return
-	}
-
-	if input.Visibility != "public" && input.Visibility != "private" {
-		writeError(c, http.StatusBadRequest, "vizibilitate invalidă")
-		return
-	}
-
-	cleanInput := models.ProfileInput{
-		FullName:   fullName,
-		Bio:        bio,
-		Faculty:    faculty,
-		StudyYear:  input.StudyYear,
-		Visibility: input.Visibility,
-	}
-
-	updated, err := app.Store.UpdateProfile(user.ID, cleanInput, textutil.Normalize(fullName))
 	if err != nil {
 		internalError(c, err)
 		return
 	}
 
-	me, err := app.Store.BuildMe(updated)
-	if err != nil {
-		internalError(c, err)
-		return
-	}
 	c.JSON(http.StatusOK, me)
 }
 
 func (app *App) handleSearchUsers(c *gin.Context) {
-	q := textutil.Normalize(c.Query("q"))
-	if q == "" {
-		writeError(c, http.StatusBadRequest, "scrie un nume")
-		return
-	}
-
 	page, ok := parsePage(c)
 	if !ok {
 		return
 	}
 
-	items, total, err := app.Store.SearchUsers(currentUser(c), q, page, pageSize)
+	items, total, err := app.Services.SearchUsers(currentUser(c), c.Query("q"), page, pageSize)
+	if errors.Is(err, models.ErrInvalid) {
+		writeError(c, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err != nil {
 		internalError(c, err)
 		return
@@ -104,7 +61,7 @@ func (app *App) handleGetUser(c *gin.Context) {
 		return
 	}
 
-	profile, err := app.Store.GetVisibleUser(currentUser(c), id)
+	profile, err := app.Services.GetVisibleUser(currentUser(c), id)
 	if errors.Is(err, models.ErrNotFound) {
 		writeError(c, http.StatusNotFound, "studentul nu există")
 		return
@@ -115,16 +72,4 @@ func (app *App) handleGetUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, profile)
-}
-
-func validateTextField(raw, label string, min, max int) (string, string) {
-	trimmed := strings.TrimSpace(raw)
-	length := utf8.RuneCountInString(trimmed)
-	if length < min {
-		return "", fmt.Sprintf("%s: minimum %d caractere", label, min)
-	}
-	if length > max {
-		return "", fmt.Sprintf("%s: maximum %d de caractere", label, max)
-	}
-	return trimmed, ""
 }

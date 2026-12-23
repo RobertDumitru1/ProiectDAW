@@ -2,17 +2,17 @@ package handlers
 
 import (
 	"studyhub/config"
-	"studyhub/store"
+	"studyhub/services"
 )
 
 type App struct {
-	Config config.Config
-	Store  *store.Store
+	Config   config.Config
+	Services *services.Services
 }
 
-func NewApp(cfg config.Config, st *store.Store) *App {
+func NewApp(cfg config.Config, svc *services.Services) *App {
 	return &App{
-		Config: cfg,
-		Store:  st,
+		Config:   cfg,
+		Services: svc,
 	}
 }

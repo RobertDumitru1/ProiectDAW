@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -27,7 +26,7 @@ func (app *App) optionalAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := c.Cookie(sessionCookieName)
 		if err == nil && token != "" {
-			user, err := app.Store.GetUserBySession(token, time.Now().Unix())
+			user, err := app.Services.GetUserBySession(token)
 			if err == nil && user != nil {
 				c.Set(contextUserKey, user)
 			}
@@ -45,7 +44,7 @@ func (app *App) requireAuth() gin.HandlerFunc {
 			return
 		}
 
-		user, err := app.Store.GetUserBySession(token, time.Now().Unix())
+		user, err := app.Services.GetUserBySession(token)
 		if err != nil || user == nil {
 			writeError(c, http.StatusUnauthorized, "autentificare necesară")
 			c.Abort()
