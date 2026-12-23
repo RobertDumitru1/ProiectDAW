@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	maxAvatarBytes  = 2 * 1024 * 1024
+	maxAvatarBytes  = 2 * 1024 * 1024 // 2 MB
 	avatarURLPrefix = "/api/avatars/"
 )
 

@@ -99,7 +99,7 @@ func (app *App) handleLogin(c *gin.Context) {
 
 	maxAge := int(app.Config.SessionDuration.Seconds())
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie(sessionCookieName, token, maxAge, "/", "", false, true)
+	c.SetCookie(sessionCookieName, token, maxAge, "/", "", app.Config.CookieSecure, true)
 
 	me, err := app.Store.BuildMe(user)
 	if err != nil {
@@ -114,7 +114,7 @@ func (app *App) handleLogout(c *gin.Context) {
 		_ = app.Store.DeleteSession(token)
 	}
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie(sessionCookieName, "", -1, "/", "", false, true)
+	c.SetCookie(sessionCookieName, "", -1, "/", "", app.Config.CookieSecure, true)
 	c.Status(http.StatusNoContent)
 }
 
