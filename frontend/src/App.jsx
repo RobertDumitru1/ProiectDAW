@@ -15,6 +15,7 @@ import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PostFormPage from './pages/PostFormPage'
 import PostPage from './pages/PostPage'
+import PostsPage from './pages/PostsPage'
 import ProfileFormPage from './pages/ProfileFormPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
@@ -27,6 +28,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="materiale" element={<PostsPage />} />
             <Route path="cautare" element={<SearchPage />} />
             <Route path="studenti/:id" element={<ProfilePage />} />
             <Route path="postari/:id" element={<PostPage />} />
@@ -38,13 +40,13 @@ export default function App() {
 
             <Route element={<UserOnly />}>
               <Route path="profil/editare" element={<ProfileFormPage />} />
+              <Route path="postari/:id/editare" element={<PostFormPage />} />
               <Route path="grupuri" element={<GroupsPage />} />
               <Route path="grupuri/:id" element={<GroupPage />} />
             </Route>
 
             <Route element={<MemberOnly />}>
               <Route path="postari/noua" element={<PostFormPage />} />
-              <Route path="postari/:id/editare" element={<PostFormPage />} />
               <Route path="cereri" element={<FollowRequestsPage />} />
               <Route path="grupuri/nou" element={<GroupFormPage />} />
             </Route>

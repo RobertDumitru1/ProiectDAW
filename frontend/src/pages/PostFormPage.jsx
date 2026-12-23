@@ -26,7 +26,7 @@ function EditPost({ id }) {
   const state = useLoad(() => getPost(id), [id])
   return (
     <AsyncView state={state}>
-      {(post) => post.author.id === me.id
+      {(post) => ((me.profile_complete && post.author.id === me.id) || me.role === 'admin')
         ? <PostForm initial={post} onSave={(values) => updatePost(id, values)} button="Salvează" />
         : <div className="notice"><p>Poți modifica doar postările tale.</p></div>}
     </AsyncView>

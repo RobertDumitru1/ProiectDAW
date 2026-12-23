@@ -4,7 +4,8 @@ export const searchUsers = (params, page) =>
   request('GET', '/users' + query(typeof params === 'object' ? params : { q: params, page }))
 
 export const getUser = (id) => request('GET', `/users/${id}`)
-export const getUserPosts = (id, page) => request('GET', `/users/${id}/posts` + query({ page }))
+export const getUserPosts = (id, params) =>
+  request('GET', `/users/${id}/posts` + query(typeof params === 'object' ? params : { page: params }))
 
 export const updateProfile = (profile) => request('PUT', '/me/profile', { body: profile })
 

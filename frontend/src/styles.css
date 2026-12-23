@@ -215,6 +215,15 @@ input[type='radio'] { width: 19px; height: 19px; margin: 0; accent-color: var(--
   padding: 40px 20px; background: var(--cover);
   box-shadow: inset 34px 0 0 var(--cover-dark), inset 36px 0 0 #6f97e8;
 }
+.cover-hero { min-height: auto; padding: 52px 20px; }
+.landing-content { padding: 32px 20px 72px; }
+.subject-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.subject-chip {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px;
+  border: 1.5px solid var(--rule); border-radius: 4px; background: #f8fbff;
+  color: var(--ink); text-decoration: none;
+}
+.subject-chip:hover { border-color: var(--cover); background: #eaf1fd; color: var(--ink); }
 .cover-label {
   display: grid; gap: 22px; width: min(680px, 100%); padding: 40px 44px;
   background: var(--paper); border: 3px solid var(--margin-line); outline: 10px solid var(--paper);

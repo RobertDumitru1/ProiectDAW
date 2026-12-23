@@ -42,6 +42,9 @@ func (app *App) Router() *gin.Engine {
 		auth.PUT("/me/avatar", app.handleUploadAvatar)
 	}
 
+	app.registerFollowRoutes(api)
+	app.registerPostRoutes(api)
+
 	return router
 }
 

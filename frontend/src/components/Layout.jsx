@@ -1,4 +1,4 @@
-import { BookOpen, LogOut, Search, Shield, UserPlus, UserRound, UsersRound } from 'lucide-react'
+import { BookOpen, FileText, LogOut, Search, Shield, UserPlus, UserRound, UsersRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { USE_MOCK } from '../api/client'
@@ -30,6 +30,7 @@ export default function Layout() {
           <Link className="logo" to="/">StudyHub</Link>
           <nav className="nav" aria-label="Navigare principală">
             {me?.profile_complete && <NavItem to="/" icon={BookOpen} label="Flux" end />}
+            <NavItem to="/materiale" icon={FileText} label="Materiale" />
             <NavItem to="/cautare" icon={Search} label="Caută" />
             {me && <NavItem to="/grupuri" icon={UsersRound} label="Grupuri" />}
             {me?.profile_complete && (

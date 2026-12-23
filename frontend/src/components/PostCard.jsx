@@ -17,6 +17,7 @@ export default function PostCard({ post, onChange, onDelete, full }) {
   const [run, busy] = useAction()
 
   const isAuthor = me?.id === post.author.id
+  const canManage = isAuthor || me?.role === 'admin'
   const isLong = !full && post.content.length > PREVIEW
   const Title = full ? 'h1' : 'h2'
 
@@ -59,7 +60,7 @@ export default function PostCard({ post, onChange, onDelete, full }) {
         </Title>
         <p className="post-meta">
           <mark className={`kind kind-${post.kind}`}>{KINDS[post.kind]}</mark>
-          <span>{post.subject}</span>
+          <Link to={`/materiale?subject=${encodeURIComponent(post.subject)}`}>{post.subject}</Link>
         </p>
         <div className="post-content">
           {isLong ? preview(post.content, PREVIEW) : post.content}
@@ -78,12 +79,12 @@ export default function PostCard({ post, onChange, onDelete, full }) {
             Like
             <span>{post.likes_count}</span>
           </button>
-          {isAuthor && (
+          {canManage && (
             <Link className="link-button" to={`/postari/${post.id}/editare`}>
               <Pencil size={17} aria-hidden="true" /> Modifică
             </Link>
           )}
-          {(isAuthor || me?.role === 'admin') && (
+          {canManage && (
             <ConfirmButton
               small
               icon={Trash2}

@@ -270,7 +270,8 @@ on('GET', '/users/:id', 'public', ({ me, id }) => [200, showUser(me, findUser(id
 on('GET', '/users/:id/posts', 'public', ({ me, id, params }) => {
   const user = findUser(id)
   if (!canView(me, user)) fail(403, 'profilul este privat')
-  const page = paginate(db.posts.filter((p) => p.author_id === id).sort(byNewest), params)
+  const posts = filterAndSortPosts(db.posts.filter((p) => p.author_id === id), params)
+  const page = paginate(posts, params)
   return [200, { ...page, items: page.items.map((p) => showPost(me, p)) }]
 })
 
@@ -311,10 +312,74 @@ on('DELETE', '/me/follow-requests/:id', 'member', ({ me, id }) => {
   return [204]
 })
 
+function filterAndSortPosts(list, params) {
+  const q = normalize(params.get('q') ?? '')
+  const kind = (params.get('kind') ?? '').trim()
+  if (kind && !['rezumat', 'exercitiu', 'explicatie'].includes(kind)) {
+    fail(400, 'tip de material invalid')
+  }
+  const subject = normalize(params.get('subject') ?? '')
+  const sort = params.get('sort') || 'newest'
+  if (!['newest', 'oldest', 'updated', 'popular', 'title'].includes(sort)) {
+    fail(400, 'criteriu de sortare invalid')
+  }
+
+  const likesOf = (postId) => db.likes.filter((l) => l.post_id === postId).length
+
+  return list
+    .filter((p) => {
+      if (q && !normalize(p.title).includes(q)) return false
+      if (kind && p.kind !== kind) return false
+      if (subject && normalize(p.subject) !== subject) return false
+      return true
+    })
+    .sort((a, b) => {
+      if (sort === 'oldest') return a.created_at - b.created_at || a.id - b.id
+      if (sort === 'updated') {
+        const ua = a.updated_at ?? a.created_at
+        const ub = b.updated_at ?? b.created_at
+        return ub - ua || b.id - a.id
+      }
+      if (sort === 'popular') return likesOf(b.id) - likesOf(a.id) || byNewest(a, b)
+      if (sort === 'title') return normalize(a.title).localeCompare(normalize(b.title)) || a.id - b.id
+      return byNewest(a, b)
+    })
+}
+
+on('GET', '/posts', 'public', ({ me, params }) => {
+  const publicPosts = db.posts.filter((p) => {
+    const author = db.users.find((u) => u.id === p.author_id)
+    return author && isComplete(author) && author.visibility === 'public'
+  })
+  const filtered = filterAndSortPosts(publicPosts, params)
+  const page = paginate(filtered, params)
+  return [200, { ...page, items: page.items.map((p) => showPost(me, p)) }]
+})
+
+on('GET', '/subjects', 'public', ({ params }) => {
+  const limit = Number(params.get('limit') ?? 20)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) fail(400, 'limită invalidă')
+  const groups = new Map()
+  for (const p of db.posts) {
+    const author = db.users.find((u) => u.id === p.author_id)
+    if (!author || !isComplete(author) || author.visibility !== 'public') continue
+    const key = normalize(p.subject)
+    if (!key) continue
+    const entry = groups.get(key) ?? { key, subject: p.subject, posts_count: 0 }
+    if (p.subject < entry.subject) entry.subject = p.subject
+    entry.posts_count += 1
+    groups.set(key, entry)
+  }
+  const items = [...groups.values()]
+    .sort((a, b) => b.posts_count - a.posts_count || a.key.localeCompare(b.key))
+    .slice(0, limit)
+    .map(({ subject, posts_count }) => ({ subject, posts_count }))
+  return [200, { items }]
+})
+
 on('GET', '/feed', 'member', ({ me, params }) => {
-  const posts = db.posts
-    .filter((p) => findFollow(me.id, p.author_id)?.status === 'accepted')
-    .sort(byNewest)
+  const followed = db.posts.filter((p) => findFollow(me.id, p.author_id)?.status === 'accepted')
+  const posts = filterAndSortPosts(followed, params)
   const page = paginate(posts, params)
   return [200, { ...page, items: page.items.map((p) => showPost(me, p)) }]
 })
@@ -339,15 +404,16 @@ function visiblePost(me, id) {
 on('GET', '/posts/:id', 'public', ({ me, id }) => [200, showPost(me, visiblePost(me, id))])
 
 on('POST', '/posts', 'member', ({ me, body }) => {
-  const post = { id: nextId(), author_id: me.id, ...readPost(body), created_at: now() }
+  const ts = now()
+  const post = { id: nextId(), author_id: me.id, ...readPost(body), created_at: ts, updated_at: ts }
   db.posts.push(post)
   return [201, showPost(me, post)]
 })
 
-on('PUT', '/posts/:id', 'member', ({ me, id, body }) => {
+on('PUT', '/posts/:id', 'user', ({ me, id, body }) => {
   const post = findPost(id)
-  if (post.author_id !== me.id) fail(403, 'poți modifica doar postările tale')
-  Object.assign(post, readPost(body))
+  if (post.author_id !== me.id && me.role !== 'admin') fail(403, 'poți modifica doar postările tale')
+  Object.assign(post, readPost(body), { updated_at: now() })
   return [200, showPost(me, post)]
 })
 

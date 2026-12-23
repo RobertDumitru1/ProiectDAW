@@ -34,6 +34,43 @@ func (Session) TableName() string {
 	return "sessions"
 }
 
+type Follow struct {
+	FollowerID int64  `gorm:"column:follower_id;primaryKey"`
+	FollowedID int64  `gorm:"column:followed_id;primaryKey"`
+	Status     string `gorm:"column:status"`
+	CreatedAt  int64  `gorm:"column:created_at"`
+}
+
+func (Follow) TableName() string {
+	return "follows"
+}
+
+type PostRow struct {
+	ID            int64  `gorm:"column:id;primaryKey;autoIncrement"`
+	AuthorID      int64  `gorm:"column:author_id"`
+	Kind          string `gorm:"column:kind"`
+	Title         string `gorm:"column:title"`
+	TitleSearch   string `gorm:"column:title_search"`
+	Subject       string `gorm:"column:subject"`
+	SubjectSearch string `gorm:"column:subject_search"`
+	Content       string `gorm:"column:content"`
+	CreatedAt     int64  `gorm:"column:created_at"`
+	UpdatedAt     int64  `gorm:"column:updated_at"`
+}
+
+func (PostRow) TableName() string {
+	return "posts"
+}
+
+type Like struct {
+	UserID int64 `gorm:"column:user_id;primaryKey"`
+	PostID int64 `gorm:"column:post_id;primaryKey"`
+}
+
+func (Like) TableName() string {
+	return "likes"
+}
+
 type UserBrief struct {
 	ID        int64  `json:"id"`
 	FullName  string `json:"full_name"`
@@ -54,6 +91,11 @@ type GroupBrief struct {
 	ID      int64  `json:"id"`
 	Name    string `json:"name"`
 	Subject string `json:"subject"`
+}
+
+type SubjectStat struct {
+	Subject    string `json:"subject"`
+	PostsCount int    `json:"posts_count"`
 }
 
 type Me struct {
@@ -183,6 +225,13 @@ type UserSearchInput struct {
 	Query     string
 	Faculty   string
 	StudyYear string
+	ListParams
+}
+
+type PostFilterInput struct {
+	Query   string
+	Kind    string
+	Subject string
 	ListParams
 }
 

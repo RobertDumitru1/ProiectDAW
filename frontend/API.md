@@ -89,16 +89,18 @@ Acces: **profil** înseamnă autentificat și cu profilul completat.
 | `PUT /me/avatar` | autentificat | multipart, câmpul `avatar` | 200 Me; 413; 415 |
 | `GET /users?q=&faculty=&study_year=&sort=&page=&limit=` | oricine | `sort`: `name` sau `newest` | 200 listă de User; 400 fără criteriu |
 | `GET /users/:id` | oricine | | 200 User; 404 |
-| `GET /users/:id/posts?page=` | oricine | | 200 listă de Post; 403 profil privat |
+| `GET /users/:id/posts?q=&kind=&subject=&sort=&page=&limit=` | oricine | | 200 listă de Post; 403 profil privat |
 | `POST /users/:id/follow` | profil | | 201 `{"status": "accepted"}` sau `"pending"`; 409 |
 | `DELETE /users/:id/follow` | profil | | 204 |
 | `GET /me/follow-requests` | profil | | 200 `{"items": [UserBrief]}` |
 | `PUT /me/follow-requests/:id` | profil | `:id` este studentul care a cerut | 200 |
 | `DELETE /me/follow-requests/:id` | profil | | 204 |
-| `GET /feed?page=` | profil | | 200 listă de Post |
+| `GET /feed?q=&kind=&subject=&sort=&page=&limit=` | profil | | 200 listă de Post |
+| `GET /posts?q=&kind=&subject=&sort=&page=&limit=` | oricine | `sort`: `newest`, `oldest`, `updated`, `popular`, `title` | 200 listă de Post (doar profiluri publice) |
+| `GET /subjects?limit=` | oricine | | 200 `{"items": [{"subject": "...", "posts_count": 2}]}` |
 | `GET /posts/:id` | oricine | | 200 Post; 403; 404 |
 | `POST /posts` | profil | `kind`, `title`, `subject`, `content` | 201 Post; 400 |
-| `PUT /posts/:id` | autorul | la fel | 200 Post; 403 |
+| `PUT /posts/:id` | autorul sau administratorul | la fel | 200 Post; 403 |
 | `DELETE /posts/:id` | autorul sau administratorul | | 204; 403 |
 | `PUT /posts/:id/like` | profil | | 204, și dacă like-ul există deja |
 | `DELETE /posts/:id/like` | profil | | 204 |
